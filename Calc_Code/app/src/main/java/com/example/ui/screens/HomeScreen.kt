@@ -169,7 +169,7 @@ fun HomeScreen(
                     date = referenceDate,
                     icon = Icons.Default.Event,
                     wellColor = scheme.secondaryContainer,
-                    iconTint = scheme.secondary,
+                    iconTint = scheme.onSecondaryContainer,
                     onDateSelected = onReferenceDateChanged,
                 )
             }
