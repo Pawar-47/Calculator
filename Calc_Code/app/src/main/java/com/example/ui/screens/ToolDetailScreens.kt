@@ -409,7 +409,10 @@ private fun WorkingDaysView(onBack: () -> Unit) {
                 title = "Include weekends",
                 subtitle = "Count Saturday and Sunday too",
                 trailing = {
-                    AgeMasterSwitch(checked = includeWeekends) { includeWeekends = it }
+                    AgeMasterSwitch(
+                        checked = includeWeekends,
+                        onCheckedChange = { includeWeekends = it },
+                    )
                 },
             )
         }

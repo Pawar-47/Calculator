@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -57,9 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.ProfileEntity
 import com.example.engine.AgeResult
-import com.example.ui.components.AccentPicker
-import com.example.ui.components.AccentPicker
-import com.example.ui.components.CircleActionimport com.example.ui.components.DateFieldRow
+import com.example.ui.components.CircleAction
+import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.HeroShape
 import com.example.ui.components.InsetCard
@@ -121,13 +121,14 @@ fun HomeScreen(
         item {
             PageHeader(
                 title = "AgeMaster",
-                subtitle = "Next-Generation Age & Date Calculator",
+                subtitle = "Age & Date Calculator",
             ) {
                 CircleAction(
                     icon = Icons.Default.Share,
                     contentDescription = "Share summary",
-                    containerColor = palette.primaryTint,
-                    tint = scheme.primary,
+                    containerColor = scheme.surfaceContainerLowest,
+                    tint = scheme.onSurface,
+                    borderColor = palette.hairline,
                 ) {
                     val summary = buildString {
                         append("Exact age: ")
@@ -145,8 +146,9 @@ fun HomeScreen(
                 CircleAction(
                     icon = Icons.Default.Refresh,
                     contentDescription = "Reset reference date to today",
-                    containerColor = scheme.secondaryContainer,
-                    tint = scheme.secondary,
+                    containerColor = scheme.surfaceContainerLowest,
+                    tint = scheme.onSurface,
+                    borderColor = palette.hairline,
                 ) { onReferenceDateChanged(Date()) }
             }
         }
@@ -177,6 +179,13 @@ fun HomeScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = HeroShape,
+                        clip = false,
+                        ambientColor = scheme.primary.copy(alpha = 0.06f),
+                        spotColor = scheme.primary.copy(alpha = 0.06f),
+                    )
                     .clip(HeroShape)
                     .background(scheme.primaryContainer)
                     .padding(20.dp),
@@ -250,7 +259,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Detailed Lifetime Statistics",
+                    text = "Lifetime Statistics",
                     style = MaterialTheme.typography.titleMedium,
                     color = scheme.onSurface,
                 )
@@ -486,11 +495,12 @@ private fun QuickToolCard(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     Column(
         modifier = modifier
             .clip(WellShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, paletteHairline(), WellShape)
+            .border(1.dp, palette.hairline, WellShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -550,6 +560,3 @@ private fun ProfilePill(profile: ProfileEntity, onClick: () -> Unit) {
         )
     }
 }
-
-@Composable
-private fun paletteHairline(): Color = LocalAgeMasterPalette.current.hairline

@@ -34,19 +34,33 @@ jobs:
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
           sdkmanager --list_installed | head -n 40 || true
 
-      # app/build.gradle.kts signs debug builds with debug.keystore at the project root.
-      # AI Studio creates it locally and it is git-ignored, so the runner makes its own.
+      # app/build.gradle.kts signs debug builds with debug.keystore at the project root, and that
+      # file is git-ignored. It is generated once and then kept in the cache, so every build has
+      # the same debug signature and a new APK installs over the previous one.
+      - name: Restore the debug keystore
+        id: keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: Calc_Code/debug.keystore
+          key: agemaster-debug-keystore-v1
+
       - name: Create the debug keystore
+        if: steps.keystore.outputs.cache-hit != 'true'
         run: |
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -keypass android \
-              -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Save the debug keystore
+        if: steps.keystore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: Calc_Code/debug.keystore
+          key: agemaster-debug-keystore-v1
 
       - uses: gradle/actions/setup-gradle@v4
 

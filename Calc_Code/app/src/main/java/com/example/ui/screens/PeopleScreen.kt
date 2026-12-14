@@ -94,8 +94,9 @@ fun PeopleScreen(
             CircleAction(
                 icon = Icons.Default.PersonAdd,
                 contentDescription = "Add profile",
-                containerColor = palette.primaryTint,
-                tint = scheme.primary,
+                containerColor = scheme.surfaceContainerLowest,
+                tint = scheme.onSurface,
+                borderColor = palette.hairline,
             ) { showAddDialog = true }
         }
         Spacer(modifier = Modifier.height(SectionGap))

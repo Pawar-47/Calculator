@@ -111,12 +111,12 @@ fun DateFieldRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = scheme.onSurfaceVariant,
             )
             Text(
                 text = formatter.format(date),
-                style = MonoBold.copy(color = scheme.onSurface),
+                style = MonoMd.copy(color = scheme.onSurface),
             )
         }
         CircleAction(
