@@ -84,12 +84,24 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                         tabs = tabs,
                         currentRoute = currentRoute,
                         onSelect = { route ->
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+                            when {
+                                route == currentRoute -> Unit
+                                // Home is the first screen: come back to it rather than stacking a
+                                // second copy, which is what left the tab unresponsive.
+                                route == ROUTE_HOME -> {
+                                    val returned = navController.popBackStack(ROUTE_HOME, inclusive = false)
+                                    if (!returned) {
+                                        navController.navigate(ROUTE_HOME) {
+                                            popUpTo(navController.graph.id) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
+                                    }
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                                else -> navController.navigate(route) {
+                                    popUpTo(ROUTE_HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         },
                     )
@@ -134,7 +146,13 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                         onDeleteProfile = { viewModel.deleteProfile(it) },
                         onSelectProfile = { profile ->
                             viewModel.setDob(Date(profile.dateOfBirthMillis))
-                            navController.navigate(ROUTE_HOME)
+                            val returned = navController.popBackStack(ROUTE_HOME, inclusive = false)
+                            if (!returned) {
+                                navController.navigate(ROUTE_HOME) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
                         },
                     )
                 }

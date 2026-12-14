@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -364,7 +365,7 @@ fun HomeScreen(
             HeroSurfaceCard {
                 Column(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -382,50 +383,41 @@ fun HomeScreen(
                             color = palette.onHeroSurface,
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         AboutYouFact(
                             icon = Icons.Default.AutoAwesome,
                             label = "Zodiac",
                             value = birthFacts.zodiacSign,
                             containerColor = palette.violetTint,
                             tint = palette.onVioletTint,
-                            modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Diamond,
                             label = "Stone",
                             value = birthFacts.birthstone,
                             containerColor = palette.skyTint,
                             tint = palette.onSkyTint,
-                            modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Pets,
                             label = "Chinese",
                             value = birthFacts.chineseZodiac,
                             containerColor = palette.amberTint,
                             tint = palette.onAmberTint,
-                            modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.LocalFlorist,
                             label = "Flower",
                             value = birthFacts.birthFlower,
                             containerColor = palette.mintTint,
                             tint = palette.onMintTint,
-                            modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Groups,
                             label = "Gen",
                             value = birthFacts.generation,
                             containerColor = palette.roseTint,
                             tint = palette.onRoseTint,
-                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -666,7 +658,7 @@ private fun HeroFact(
     }
 }
 
-/** One fact of the "More About You" strip: a tinted mark, its label, its value. */
+/** One fact of the "More About You" strip: a tinted mark, its label, its value on the right. */
 @Composable
 private fun AboutYouFact(
     icon: ImageVector,
@@ -678,14 +670,16 @@ private fun AboutYouFact(
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    Column(
-        modifier = modifier.padding(horizontal = 2.dp, vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(30.dp)
+                .size(24.dp)
                 .clip(CircleShape)
                 .background(containerColor),
             contentAlignment = Alignment.Center,
@@ -694,21 +688,23 @@ private fun AboutYouFact(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(17.dp),
+                modifier = Modifier.size(14.dp),
             )
         }
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = scheme.onSurfaceVariant,
+            modifier = Modifier.width(52.dp),
             maxLines = 1,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 15.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
             color = palette.onHeroSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.End,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
