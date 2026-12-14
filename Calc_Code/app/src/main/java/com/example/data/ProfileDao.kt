@@ -13,6 +13,10 @@ interface ProfileDao {
     @Query("SELECT * FROM profiles ORDER BY dateOfBirthMillis DESC")
     fun getAllProfiles(): Flow<List<ProfileEntity>>
 
+    /** The same list once, for the alarm scheduling and the widget outside a screen. */
+    @Query("SELECT * FROM profiles")
+    suspend fun getAllOnce(): List<ProfileEntity>
+
     @Query("SELECT * FROM profiles WHERE id = :id")
     suspend fun getProfileById(id: Long): ProfileEntity?
 

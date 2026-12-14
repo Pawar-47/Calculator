@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -26,38 +24,33 @@ import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.ProfileEntity
 import com.example.engine.AgeResult
+import com.example.engine.BirthdayMath
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
@@ -67,13 +60,9 @@ import com.example.ui.components.MonoReadout
 import com.example.ui.components.PageHeader
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
-import com.example.ui.components.SectionLabel
-import com.example.ui.components.StatTile
 import com.example.ui.components.TagPill
-import com.example.ui.components.TextAction
 import com.example.ui.components.WellShape
 import com.example.ui.theme.LocalAgeMasterPalette
-import com.example.ui.theme.MonoBold
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -105,8 +94,14 @@ fun HomeScreen(
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
     val context = LocalContext.current
-    var showAllStats by remember { mutableStateOf(false) }
     val shareFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+
+    // The hero card is a tint of the theme's own surface, not a block of colour: it reads as the
+    // same card in light and in dark.
+    val heroContainer = lerp(scheme.surface, scheme.primary, 0.10f)
+    val upcoming = remember(profiles) {
+        profiles.sortedBy { BirthdayMath.daysUntil(Date(it.dateOfBirthMillis)) }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -180,16 +175,17 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(
-                        elevation = 12.dp,
+                        elevation = 8.dp,
                         shape = HeroShape,
                         clip = false,
-                        ambientColor = scheme.primary.copy(alpha = 0.06f),
-                        spotColor = scheme.primary.copy(alpha = 0.06f),
+                        ambientColor = scheme.primary.copy(alpha = 0.05f),
+                        spotColor = scheme.primary.copy(alpha = 0.05f),
                     )
                     .clip(HeroShape)
-                    .background(scheme.primaryContainer)
+                    .background(heroContainer)
+                    .border(1.dp, palette.hairline, HeroShape)
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -199,7 +195,7 @@ fun HomeScreen(
                     Text(
                         text = "EXACT AGE",
                         style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onPrimaryContainer,
+                        color = scheme.onSurfaceVariant,
                         letterSpacing = 1.5.sp,
                     )
                     TagPill(
@@ -211,20 +207,20 @@ fun HomeScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AgeColumn(
                         value = ageResult.years.toString(),
                         unit = "Years",
                         modifier = Modifier.weight(1f),
                     )
-                    ColumnRule()
+                    ColumnRule(palette.hairline)
                     AgeColumn(
                         value = ageResult.months.toString(),
                         unit = "Months",
                         modifier = Modifier.weight(1f),
                     )
-                    ColumnRule()
+                    ColumnRule(palette.hairline)
                     AgeColumn(
                         value = ageResult.days.toString(),
                         unit = "Days",
@@ -232,7 +228,7 @@ fun HomeScreen(
                     )
                 }
 
-                HorizontalDivider(color = scheme.onPrimaryContainer.copy(alpha = 0.15f))
+                HorizontalDivider(color = palette.hairline)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -253,21 +249,11 @@ fun HomeScreen(
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Lifetime Statistics",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = scheme.onSurface,
-                )
-                TextAction(
-                    text = if (showAllStats) "Show Less" else "View All",
-                    trailingIcon = if (showAllStats) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                ) { showAllStats = !showAllStats }
-            }
+            Text(
+                text = "Lifetime Statistics",
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onSurface,
+            )
         }
 
         item {
@@ -276,15 +262,15 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    StatTile(
+                    CompactStat(
                         icon = Icons.Default.CalendarMonth,
-                        label = "Total Months",
+                        label = "Months",
                         value = "%,d".format(ageResult.totalMonths),
                         modifier = Modifier.weight(1f),
                     )
-                    StatTile(
+                    CompactStat(
                         icon = Icons.Default.DateRange,
-                        label = "Total Weeks",
+                        label = "Weeks",
                         value = "%,d".format(ageResult.totalWeeks),
                         modifier = Modifier.weight(1f),
                     )
@@ -293,146 +279,129 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    StatTile(
+                    CompactStat(
                         icon = Icons.Default.Today,
-                        label = "Total Days",
+                        label = "Days",
                         value = "%,d".format(ageResult.totalDays),
                         modifier = Modifier.weight(1f),
                     )
-                    StatTile(
+                    CompactStat(
                         icon = Icons.Default.Schedule,
-                        label = "Total Hours",
+                        label = "Hours",
                         value = "%,d".format(ageResult.totalHours),
                         modifier = Modifier.weight(1f),
                     )
                 }
-                if (showAllStats) {
+            }
+        }
+
+        // Birthday intelligence is always on the screen, not behind a "View All".
+        item {
+            InsetCard {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        StatTile(
-                            icon = Icons.Default.Timer,
-                            label = "Total Minutes",
-                            value = "%,d".format(ageResult.totalMinutes),
-                            modifier = Modifier.weight(1f),
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = scheme.primary,
+                            modifier = Modifier.size(18.dp),
                         )
-                        StatTile(
-                            icon = Icons.Default.HourglassBottom,
-                            label = "Total Seconds",
-                            value = "%,d".format(ageResult.totalSeconds),
-                            modifier = Modifier.weight(1f),
+                        Text(
+                            text = "Birthday Intelligence & Astrology",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
                         )
                     }
-                    InsetCard {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = scheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Text(
-                                    text = "Birthday Intelligence & Astrology",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = scheme.onSurface,
-                                )
-                            }
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                MonoReadout("Zodiac Sign", ageResult.zodiacSign, Modifier.weight(1f))
-                                MonoReadout("Chinese Zodiac", ageResult.chineseZodiac, Modifier.weight(1f))
-                            }
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                MonoReadout("Birthstone", ageResult.birthstone, Modifier.weight(1f))
-                                MonoReadout("Birth Flower", ageResult.birthFlower, Modifier.weight(1f))
-                            }
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                MonoReadout("Season", ageResult.birthSeason, Modifier.weight(1f))
-                                MonoReadout("Generation", ageResult.generation, Modifier.weight(1f))
-                            }
-                        }
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        MonoReadout("Zodiac Sign", ageResult.zodiacSign, Modifier.weight(1f))
+                        MonoReadout("Chinese Zodiac", ageResult.chineseZodiac, Modifier.weight(1f))
+                    }
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        MonoReadout("Birthstone", ageResult.birthstone, Modifier.weight(1f))
+                        MonoReadout("Birth Flower", ageResult.birthFlower, Modifier.weight(1f))
+                    }
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        MonoReadout("Season", ageResult.birthSeason, Modifier.weight(1f))
+                        MonoReadout("Generation", ageResult.generation, Modifier.weight(1f))
                     }
                 }
             }
         }
 
-        if (profiles.isNotEmpty()) {
+        if (upcoming.isNotEmpty()) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Saved Profiles",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = scheme.onSurface,
+                Text(
+                    text = "Upcoming Birthdays",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = scheme.onSurface,
+                )
+            }
+            item {
+                InsetCard {
+                    upcoming.take(5).forEachIndexed { index, profile ->
+                        if (index > 0) HairlineDivider()
+                        UpcomingRow(
+                            profile = profile,
+                            onClick = { onSelectProfile(profile) },
                         )
-                        SectionLabel(text = "${profiles.size} saved")
-                    }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(profiles) { profile ->
-                            ProfilePill(profile = profile) { onSelectProfile(profile) }
-                        }
                     }
                 }
             }
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Quick Tools",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = scheme.onSurface,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    QuickToolCard(
-                        title = "Date Diff",
-                        icon = Icons.Default.CompareArrows,
-                        wellColor = palette.primaryTint,
-                        iconTint = scheme.primary,
-                        modifier = Modifier.weight(1f),
-                    ) { onNavigateToTool("date_diff") }
-                    QuickToolCard(
-                        title = "Planetary Age",
-                        icon = Icons.Default.Public,
-                        wellColor = scheme.secondaryContainer,
-                        iconTint = scheme.onSecondaryContainer,
-                        modifier = Modifier.weight(1f),
-                    ) { onNavigateToTool("planetary") }
-                    QuickToolCard(
-                        title = "Milestones",
-                        icon = Icons.Default.EmojiEvents,
-                        wellColor = scheme.tertiaryContainer,
-                        iconTint = scheme.onTertiaryContainer,
-                        modifier = Modifier.weight(1f),
-                    ) { onNavigateToTool("milestones") }
-                }
+            Text(
+                text = "Quick Tools",
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onSurface,
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                QuickToolCard(
+                    title = "Date Diff",
+                    icon = Icons.Default.CompareArrows,
+                    wellColor = palette.primaryTint,
+                    iconTint = scheme.primary,
+                    modifier = Modifier.weight(1f),
+                ) { onNavigateToTool("date_diff") }
+                QuickToolCard(
+                    title = "Planetary Age",
+                    icon = Icons.Default.Public,
+                    wellColor = scheme.secondaryContainer,
+                    iconTint = scheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f),
+                ) { onNavigateToTool("planetary") }
+                QuickToolCard(
+                    title = "Milestones",
+                    icon = Icons.Default.EmojiEvents,
+                    wellColor = scheme.tertiaryContainer,
+                    iconTint = scheme.onTertiaryContainer,
+                    modifier = Modifier.weight(1f),
+                ) { onNavigateToTool("milestones") }
             }
         }
     }
 }
 
 @Composable
-private fun ColumnRule() {
+private fun ColumnRule(color: Color) {
     Box(
         modifier = Modifier
-            .size(width = 1.dp, height = 48.dp)
-            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)),
+            .size(width = 1.dp, height = 44.dp)
+            .background(color),
     )
 }
 
@@ -447,12 +416,12 @@ private fun AgeColumn(value: String, unit: String, modifier: Modifier = Modifier
         Text(
             text = value,
             style = MaterialTheme.typography.displayMedium,
-            color = scheme.onPrimary,
+            color = scheme.primary,
         )
         Text(
             text = unit,
             style = MaterialTheme.typography.labelMedium,
-            color = scheme.onPrimaryContainer,
+            color = scheme.onSurfaceVariant,
         )
     }
 }
@@ -467,21 +436,129 @@ private fun HeroFact(icon: ImageVector, label: String, value: String) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = scheme.onPrimaryContainer,
+            tint = scheme.primary,
             modifier = Modifier.size(18.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = scheme.onPrimaryContainer,
+                color = scheme.onSurfaceVariant,
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                color = scheme.onPrimary,
+                color = scheme.onSurface,
             )
         }
+    }
+}
+
+/** A compact statistic: a small label and a number, in a quarter of the screen. */
+@Composable
+private fun CompactStat(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .clip(WellShape)
+            .background(scheme.surfaceContainerLowest)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, WellShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = scheme.primary,
+            modifier = Modifier.size(16.dp),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                color = scheme.onSurface,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpcomingRow(profile: ProfileEntity, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val dob = remember(profile.dateOfBirthMillis) { Date(profile.dateOfBirthMillis) }
+    val days = remember(profile.dateOfBirthMillis) { BirthdayMath.daysUntil(dob) }
+    val turning = remember(profile.dateOfBirthMillis) { BirthdayMath.ageTurning(dob) }
+    val dateFormat = remember { SimpleDateFormat("dd MMM", Locale.getDefault()) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerLow),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = profile.name.take(1).uppercase(),
+                style = MaterialTheme.typography.titleSmall,
+                color = scheme.primary,
+            )
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = profile.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                )
+                if (profile.isFavorite) {
+                    Icon(
+                        imageVector = Icons.Default.EmojiEvents,
+                        contentDescription = "Favourite",
+                        tint = scheme.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+            Text(
+                text = "Turns $turning on ${dateFormat.format(BirthdayMath.nextBirthday(dob, 0, 0))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        TagPill(
+            text = when (days) {
+                0L -> "Today"
+                1L -> "1 day"
+                else -> "$days days"
+            },
+            containerColor = if (days <= 7) scheme.primaryContainer else scheme.surfaceContainerLow,
+            contentColor = if (days <= 7) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -526,37 +603,6 @@ private fun QuickToolCard(
             color = scheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
-        )
-    }
-}
-
-@Composable
-private fun ProfilePill(profile: ProfileEntity, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerLow)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Default.Person,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = profile.name,
-            style = MaterialTheme.typography.labelLarge,
-            color = scheme.onSurface,
-        )
-        Text(
-            text = profile.relation,
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
         )
     }
 }

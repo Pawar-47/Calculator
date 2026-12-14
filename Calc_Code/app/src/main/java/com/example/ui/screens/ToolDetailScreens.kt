@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.engine.AgeCalculatorEngine
+import com.example.engine.BirthdayMath
 import com.example.ui.components.AgeMasterSwitch
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
@@ -74,6 +75,8 @@ fun ToolDetailScreen(
         "date_diff" -> DateDifferenceView(onBack)
         "date_add_sub" -> DateAddSubtractView(onBack)
         "working_days" -> WorkingDaysView(onBack)
+        "leap_year" -> LeapYearView(onBack)
+        "day_of_week" -> DayOfWeekView(onBack)
         "planetary" -> PlanetaryAgeView(activeDob, onBack)
         "milestones" -> MilestonesView(activeDob, onBack)
         "age_comparison" -> AgeComparisonView(activeDob, onBack)
@@ -89,6 +92,8 @@ private fun toolTitle(id: String): String = when (id) {
     "date_diff" -> "Date Difference"
     "date_add_sub" -> "Add / Subtract Date"
     "working_days" -> "Working Days"
+    "leap_year" -> "Leap Year Finder"
+    "day_of_week" -> "Day of the Week"
     "planetary" -> "Planetary Age"
     "milestones" -> "Personal Milestones"
     "age_comparison" -> "Age Comparison"
@@ -763,5 +768,64 @@ private fun ZodiacIntelligenceView(activeDob: Date, onBack: () -> Unit) {
                 value = formatter("dd MMM yyyy").format(activeDob),
             )
         }
+    }
+}
+
+
+@Composable
+private fun LeapYearView(onBack: () -> Unit) {
+    var year by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.YEAR)) }
+    val leap = BirthdayMath.isLeapYear(year)
+
+    ToolPage("leap_year", onBack) {
+        InsetCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                StepperField("Year", year) { if (it in 1..9999) year = it }
+            }
+        }
+        ResultCard(
+            label = if (leap) "Leap year" else "Common year",
+            value = year.toString(),
+            rows = listOf(
+                "Days in February" to BirthdayMath.daysInFebruary(year).toString(),
+                "Days in the year" to BirthdayMath.daysInYear(year).toString(),
+                "Rule" to if (leap) "4, or 400 for a century" else "Not a multiple of 4",
+            ),
+        )
+    }
+}
+
+@Composable
+private fun DayOfWeekView(onBack: () -> Unit) {
+    var date by remember { mutableStateOf(Date()) }
+    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val weekday = BirthdayMath.weekdayName(date)
+    val dayOfYear = BirthdayMath.dayOfYear(date) + 1
+
+    ToolPage("day_of_week", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Date",
+                date = date,
+                icon = Icons.Default.Event,
+                wellColor = LocalAgeMasterPalette.current.primaryTint,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onDateSelected = { date = it },
+            )
+        }
+        ResultCard(
+            label = "Day of the week",
+            value = weekday,
+            rows = listOf(
+                "Date" to dateFormat.format(date),
+                "Day of the year" to dayOfYear.toString(),
+                "Week of the year" to (((dayOfYear - 1) / 7) + 1).toString(),
+            ),
+        )
     }
 }

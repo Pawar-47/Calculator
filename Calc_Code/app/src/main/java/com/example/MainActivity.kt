@@ -56,6 +56,9 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
     val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val accentTheme by viewModel.accentTheme.collectAsStateWithLifecycle()
     val timeFormat24 by viewModel.timeFormat24.collectAsStateWithLifecycle()
+    val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
+    val reminderMinute by viewModel.reminderMinute.collectAsStateWithLifecycle()
 
     val dob by viewModel.dob.collectAsStateWithLifecycle()
     val referenceDate by viewModel.referenceDate.collectAsStateWithLifecycle()
@@ -125,6 +128,8 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                     PeopleScreen(
                         profiles = profiles,
                         onAddProfile = { viewModel.addProfile(it) },
+                        onUpdateProfile = { viewModel.updateProfile(it) },
+                        onAddProfiles = { viewModel.addProfiles(it) },
                         onDeleteProfile = { viewModel.deleteProfile(it) },
                         onSelectProfile = { profile ->
                             viewModel.setDob(Date(profile.dateOfBirthMillis))
@@ -137,9 +142,14 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                         darkMode = darkMode,
                         accentTheme = accentTheme,
                         timeFormat24 = timeFormat24,
+                        notificationsEnabled = notificationsEnabled,
+                        reminderHour = reminderHour,
+                        reminderMinute = reminderMinute,
                         onDarkModeChanged = { viewModel.setDarkMode(it) },
                         onAccentThemeChanged = { viewModel.setAccentTheme(it) },
                         onTimeFormatChanged = { viewModel.setTimeFormat24(it) },
+                        onNotificationsChanged = { viewModel.setNotificationsEnabled(it) },
+                        onReminderTimeChanged = { hour, minute -> viewModel.setReminderTime(hour, minute) },
                     )
                 }
                 composable(

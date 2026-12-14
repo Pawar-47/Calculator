@@ -4,19 +4,18 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
+import com.example.data.BirthdayReminders
 import com.example.data.ProfileEntity
 import com.example.data.UserPreferences
 import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.DateDifferenceResult
-import com.example.engine.LifeStats
-import com.example.engine.Milestone
-import com.example.engine.PlanetaryAge
+import com.example.widget.NextBirthdayWidget
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
@@ -38,6 +37,15 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
     val timeFormat24: StateFlow<Boolean> = userPreferences.timeFormat24Flow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val notificationsEnabled: StateFlow<Boolean> = userPreferences.notificationsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val reminderHour: StateFlow<Int> = userPreferences.reminderHourFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 9)
+
+    val reminderMinute: StateFlow<Int> = userPreferences.reminderMinuteFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     // Home Calculator State
     private val _dob = MutableStateFlow(defaultDob())
     val dob: StateFlow<Date> = _dob.asStateFlow()
@@ -49,19 +57,16 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
     val ageResult: StateFlow<AgeResult> = _ageResult.asStateFlow()
 
     // Tools States
-    // 1. Date Difference
     private val _diffStart = MutableStateFlow(Date())
     private val _diffEnd = MutableStateFlow(Date())
     private val _diffResult = MutableStateFlow<DateDifferenceResult?>(null)
     val diffResult: StateFlow<DateDifferenceResult?> = _diffResult.asStateFlow()
 
-    // 2. Age Comparison
     private val _compareDob1 = MutableStateFlow(defaultDob())
     private val _compareDob2 = MutableStateFlow(Date())
     val compareDob1 = _compareDob1.asStateFlow()
     val compareDob2 = _compareDob2.asStateFlow()
 
-    // 3. Eligibility Calculator
     private val _eligibilityDob = MutableStateFlow(defaultDob())
     private val _eligibilityTargetDate = MutableStateFlow(Date())
     private val _eligibilityMinYears = MutableStateFlow(18)
@@ -70,7 +75,11 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
     val eligibilityMinYears = _eligibilityMinYears.asStateFlow()
 
     init {
+        BirthdayReminders.ensureChannel(application)
         updateAgeCalculation()
+        viewModelScope.launch {
+            refreshAlarmsAndWidget()
+        }
     }
 
     fun setDob(newDob: Date) {
@@ -111,23 +120,45 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
         _eligibilityMinYears.value = minYears
     }
 
-    // Profile Actions
+    // Profile actions — every change re-schedules the alarms and the widget
     fun addProfile(profile: ProfileEntity) {
         viewModelScope.launch {
-            profileDao.insertProfile(profile)
+            val id = profileDao.insertProfile(profile)
+            BirthdayReminders.schedule(
+                getApplication<Application>(),
+                profile.copy(id = id),
+            )
+            refreshAlarmsAndWidget()
+        }
+    }
+
+    fun addProfiles(profiles: List<ProfileEntity>) {
+        viewModelScope.launch {
+            profiles.forEach { profileDao.insertProfile(it) }
+            refreshAlarmsAndWidget()
         }
     }
 
     fun updateProfile(profile: ProfileEntity) {
         viewModelScope.launch {
             profileDao.updateProfile(profile)
+            BirthdayReminders.schedule(getApplication<Application>(), profile)
+            refreshAlarmsAndWidget()
         }
     }
 
     fun deleteProfile(profile: ProfileEntity) {
         viewModelScope.launch {
             profileDao.deleteProfile(profile)
+            BirthdayReminders.cancel(getApplication<Application>(), profile.id)
+            refreshAlarmsAndWidget()
         }
+    }
+
+    private suspend fun refreshAlarmsAndWidget() {
+        val all = profileDao.getAllOnce()
+        BirthdayReminders.scheduleAll(getApplication<Application>(), all)
+        NextBirthdayWidget.save(getApplication<Application>(), all)
     }
 
     // Settings actions
@@ -141,5 +172,16 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setTimeFormat24(enabled: Boolean) {
         viewModelScope.launch { userPreferences.setTimeFormat24(enabled) }
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setNotificationsEnabled(enabled) }
+    }
+
+    fun setReminderTime(hour: Int, minute: Int) {
+        viewModelScope.launch {
+            userPreferences.setReminderTime(hour, minute)
+            refreshAlarmsAndWidget()
+        }
     }
 }

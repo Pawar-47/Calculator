@@ -13,10 +13,12 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
@@ -85,6 +87,18 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
                     "Working Days Calculator",
                     "Count business days excluding weekends and holidays",
                     Icons.Default.Work,
+                ),
+                Tool(
+                    "leap_year",
+                    "Leap Year Finder",
+                    "Check any year, and the days in its February",
+                    Icons.Default.Event,
+                ),
+                Tool(
+                    "day_of_week",
+                    "Day of the Week",
+                    "The weekday and day number of any date",
+                    Icons.Default.Today,
                 ),
             ),
         ),

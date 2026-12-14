@@ -14,5 +14,8 @@ data class ProfileEntity(
     val groupName: String = "General",
     val notes: String = "",
     val isFavorite: Boolean = false,
-    val reminderEnabled: Boolean = true
+    val reminderEnabled: Boolean = true,
+    val reminderHour: Int = 9,
+    val reminderMinute: Int = 0,
+    val reminderLeadDays: Int = 0,
 )
