@@ -200,7 +200,7 @@ fun HomeScreen(
                     DateHalf(
                         icon = Icons.Default.CalendarMonth,
                         wellColor = palette.primaryTint,
-                        iconTint = palette.onPrimaryTint,
+                        iconTint = scheme.primary,
                         label = "Date of Birth",
                         date = dob,
                         value = shownDate,
@@ -280,7 +280,7 @@ fun HomeScreen(
                         HeroFact(
                             icon = Icons.Default.CalendarMonth,
                             wellColor = palette.primaryTint,
-                            iconTint = palette.onPrimaryTint,
+                            iconTint = scheme.primary,
                             label = "Born On",
                             value = ageResult.birthWeekday,
                             modifier = Modifier.weight(1f),
