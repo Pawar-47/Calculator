@@ -18,13 +18,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Weekend
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +88,7 @@ fun ToolDetailScreen(
         "age_comparison" -> AgeComparisonView(activeDob, onBack)
         "eligibility" -> EligibilityView(activeDob, onBack)
         "life_stats" -> LifeStatsView(activeDob, onBack)
+        "fun_facts" -> FunFactsView(activeDob, onBack)
         "baby_mode" -> BabyModeView(activeDob, onBack)
         "zodiac" -> ZodiacIntelligenceView(activeDob, onBack)
         else -> DateDifferenceView(onBack)
@@ -99,6 +106,7 @@ private fun toolTitle(id: String): String = when (id) {
     "age_comparison" -> "Age Comparison"
     "eligibility" -> "Age Eligibility"
     "life_stats" -> "Life Statistics"
+    "fun_facts" -> "Fun Facts"
     "baby_mode" -> "Baby Age Mode"
     "zodiac" -> "Zodiac & Intelligence"
     else -> "Tool"
@@ -827,5 +835,166 @@ private fun DayOfWeekView(onBack: () -> Unit) {
                 "Week of the year" to (((dayOfYear - 1) / 7) + 1).toString(),
             ),
         )
+    }
+}
+
+
+/** How many leap years a life has lived through. */
+private fun leapYearsBetween(dob: Date, now: Date = Date()): Int {
+    val start = Calendar.getInstance().apply { time = dob }.get(Calendar.YEAR)
+    val end = Calendar.getInstance().apply { time = now }.get(Calendar.YEAR)
+    return (start..end).count { BirthdayMath.isLeapYear(it) }
+}
+
+@Composable
+private fun FunFactRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    containerColor: Color,
+    tint: Color,
+    title: String,
+    value: String,
+    note: String,
+) {
+    InsetRow(
+        leading = {
+            IconWell(
+                icon = icon,
+                containerColor = containerColor,
+                tint = tint,
+                shape = CircleShape,
+            )
+        },
+        title = title,
+        subtitle = note,
+        trailing = {
+            Text(
+                text = value,
+                style = MonoMd,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+    )
+}
+
+@Composable
+private fun FunFactsView(activeDob: Date, onBack: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
+    val age = remember(activeDob) { AgeCalculatorEngine.calculateAge(activeDob) }
+    val stats = remember(activeDob) { AgeCalculatorEngine.calculateLifeStats(activeDob) }
+    val leapYears = remember(activeDob) { leapYearsBetween(activeDob) }
+    val days = age.totalDays
+
+    ToolPage("fun_facts", onBack) {
+        ResultCard(
+            label = "Your life so far",
+            value = "%,d days".format(days),
+            rows = listOf(
+                "Years" to age.years.toString(),
+                "Months" to age.totalMonths.toString(),
+                "Weeks" to age.totalWeeks.toString(),
+            ),
+        )
+
+        InsetCard {
+            FunFactRow(
+                icon = Icons.Default.Today,
+                containerColor = palette.primaryTint,
+                tint = scheme.primary,
+                title = "Days alive",
+                value = "%,d".format(days),
+                note = "every one of them counted",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Schedule,
+                containerColor = palette.skyTint,
+                tint = palette.onSkyTint,
+                title = "Minutes alive",
+                value = "%,d".format(age.totalMinutes),
+                note = "and %,d hours".format(age.totalHours),
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Favorite,
+                containerColor = palette.roseTint,
+                tint = palette.onRoseTint,
+                title = "Heartbeats",
+                value = "%,d".format(stats.heartbeats),
+                note = "at 72 beats a minute",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Air,
+                containerColor = palette.mintTint,
+                tint = palette.onMintTint,
+                title = "Breaths taken",
+                value = "%,d".format(stats.breaths),
+                note = "at 16 breaths a minute",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Bedtime,
+                containerColor = palette.violetTint,
+                tint = palette.onVioletTint,
+                title = "Hours slept",
+                value = "%,d".format(stats.sleepHours),
+                note = "at 8 hours a night",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Weekend,
+                containerColor = palette.amberTint,
+                tint = palette.onAmberTint,
+                title = "Weekends lived",
+                value = "%,d".format(stats.weekends),
+                note = "every Saturday and Sunday",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Nightlight,
+                containerColor = palette.violetTint,
+                tint = palette.onVioletTint,
+                title = "Full moons seen",
+                value = "%,d".format(stats.fullMoons),
+                note = "one every 29.53 days",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.Public,
+                containerColor = palette.skyTint,
+                tint = palette.onSkyTint,
+                title = "Distance round the Sun",
+                value = "%,d km".format(stats.distanceKm),
+                note = "at 940 million km a year",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.BlurOn,
+                containerColor = palette.mintTint,
+                tint = palette.onMintTint,
+                title = "Blinks",
+                value = "%,d".format(days * 14_400L),
+                note = "at 15 a minute while awake",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.RecordVoiceOver,
+                containerColor = palette.roseTint,
+                tint = palette.onRoseTint,
+                title = "Words spoken",
+                value = "%,d".format(days * 16_000L),
+                note = "at 16,000 words a day",
+            )
+            HairlineDivider()
+            FunFactRow(
+                icon = Icons.Default.EmojiEvents,
+                containerColor = palette.amberTint,
+                tint = palette.onAmberTint,
+                title = "Leap years lived",
+                value = "%,d".format(leapYears),
+                note = "one every four years",
+            )
+        }
     }
 }

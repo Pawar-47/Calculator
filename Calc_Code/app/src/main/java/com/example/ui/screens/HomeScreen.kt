@@ -488,7 +488,7 @@ fun HomeScreen(
                     background = palette.skyTint,
                     tint = palette.onSkyTint,
                     modifier = Modifier.weight(1f),
-                ) { onNavigateToTool("zodiac") }
+                ) { onNavigateToTool("fun_facts") }
             }
         }
     }

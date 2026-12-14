@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.Verified
@@ -157,6 +158,14 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
         ToolGroup(
             title = "Special Calculators",
             tools = listOf(
+                Tool(
+                    "fun_facts",
+                    "Fun Facts",
+                    "Your life in numbers, from heartbeats to orbits",
+                    Icons.Default.Star,
+                    palette.amberTint,
+                    palette.onAmberTint,
+                ),
                 Tool(
                     "life_stats",
                     "Life Statistics",
