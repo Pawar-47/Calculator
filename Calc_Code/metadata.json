@@ -1,0 +1,6 @@
+{
+  "name": "AgeMaster",
+  "description": "Premium Age Calculator, Date Tools, Birthday Manager & Planetary Calculator",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
