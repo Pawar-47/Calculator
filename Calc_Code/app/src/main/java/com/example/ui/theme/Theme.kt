@@ -1,109 +1,162 @@
 package com.example.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
-private val IndigoLight = lightColorScheme(
-    primary = Color(0xFF4F46E5),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE0E7FF),
-    onPrimaryContainer = Color(0xFF312E81),
-    secondary = Color(0xFF0EA5E9),
-    surface = Color(0xFFF8FAFC),
-    onSurface = Color(0xFF0F172A)
+/** The accents Settings offers, in the order the picker shows them. */
+val ACCENT_THEMES = listOf("Indigo", "Emerald", "Sunset")
+
+/**
+ * Colours only the design system names: the faint tint behind icon wells and the pill behind the
+ * active bottom tab. Material's scheme has no token for either.
+ */
+data class AgeMasterPalette(
+    val primaryTint: Color,
+    val iconWell: Color,
+    val onIconWell: Color,
+    val hairline: Color,
 )
 
-private val IndigoDark = darkColorScheme(
-    primary = Color(0xFF818CF8),
-    onPrimary = Color(0xFF1E1B4B),
-    primaryContainer = Color(0xFF3730A3),
-    onPrimaryContainer = Color(0xFFE0E7FF),
-    secondary = Color(0xFF38BDF8),
-    surface = Color(0xFF0F172A),
-    onSurface = Color(0xFFF8FAFC)
+val LocalAgeMasterPalette = staticCompositionLocalOf {
+    AgeMasterPalette(
+        primaryTint = LightPrimaryTint,
+        iconWell = LightPrimaryContainer.copy(alpha = 0.16f),
+        onIconWell = LightPrimary,
+        hairline = LightOutlineVariant,
+    )
+}
+
+private fun indigoLight() = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    secondary = LightSecondary,
+    onSecondary = LightOnSecondary,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiary,
+    onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    error = LightError,
+    onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
+    background = LightBackground,
+    onBackground = LightOnBackground,
+    surface = LightSurface,
+    onSurface = LightOnSurface,
+    surfaceVariant = LightSurfaceContainerLow,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    surfaceContainerLowest = LightSurfaceContainerLowest,
+    surfaceContainerLow = LightSurfaceContainerLow,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceContainerHigh,
+    surfaceContainerHighest = LightSurfaceContainerHigh,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant,
 )
 
-private val EmeraldLight = lightColorScheme(
-    primary = Color(0xFF059669),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD1FAE5),
-    onPrimaryContainer = Color(0xFF064E3B),
-    secondary = Color(0xFF0284C7),
-    surface = Color(0xFFF0FDF4),
-    onSurface = Color(0xFF064E3B)
+private fun emeraldLight() = indigoLight().copy(
+    primary = EmeraldLightPrimary,
+    primaryContainer = EmeraldLightPrimaryContainer,
+    onPrimaryContainer = EmeraldLightOnPrimaryContainer,
 )
 
-private val EmeraldDark = darkColorScheme(
-    primary = Color(0xFF34D399),
-    onPrimary = Color(0xFF022C22),
-    primaryContainer = Color(0xFF065F46),
-    onPrimaryContainer = Color(0xFFD1FAE5),
-    secondary = Color(0xFF38BDF8),
-    surface = Color(0xFF090D0B),
-    onSurface = Color(0xFFF0FDF4)
+private fun sunsetLight() = indigoLight().copy(
+    primary = SunsetLightPrimary,
+    primaryContainer = SunsetLightPrimaryContainer,
+    onPrimaryContainer = SunsetLightOnPrimaryContainer,
+    secondary = SunsetLightSecondary,
+    secondaryContainer = SunsetLightSecondaryContainer,
+    onSecondaryContainer = SunsetLightOnSecondaryContainer,
 )
 
-private val SunsetLight = lightColorScheme(
-    primary = Color(0xFFEA580C),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFEDD5),
-    onPrimaryContainer = Color(0xFF7C2D12),
-    secondary = Color(0xFFDB2777),
-    surface = Color(0xFFFFFBFB),
-    onSurface = Color(0xFF431407)
+private fun indigoDark() = darkColorScheme(
+    primary = DarkPrimary,
+    onPrimary = DarkOnPrimary,
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkOnPrimaryContainer,
+    secondary = DarkSecondary,
+    onSecondary = DarkOnSecondary,
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = DarkOnSecondaryContainer,
+    tertiary = DarkTertiary,
+    onTertiary = DarkOnTertiary,
+    tertiaryContainer = DarkTertiaryContainer,
+    onTertiaryContainer = DarkOnTertiaryContainer,
+    error = DarkError,
+    onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
+    background = DarkBackground,
+    onBackground = DarkOnBackground,
+    surface = DarkSurface,
+    onSurface = DarkOnSurface,
+    surfaceVariant = DarkSurfaceContainerLow,
+    onSurfaceVariant = DarkOnSurfaceVariant,
+    surfaceContainerLowest = DarkSurfaceContainerLowest,
+    surfaceContainerLow = DarkSurfaceContainerLow,
+    surfaceContainer = DarkSurfaceContainer,
+    surfaceContainerHigh = DarkSurfaceContainerHigh,
+    surfaceContainerHighest = DarkSurfaceContainerHigh,
+    outline = DarkOutline,
+    outlineVariant = DarkOutlineVariant,
 )
 
-private val SunsetDark = darkColorScheme(
-    primary = Color(0xFFFB923C),
-    onPrimary = Color(0xFF431407),
-    primaryContainer = Color(0xFF9A3412),
-    onPrimaryContainer = Color(0xFFFFEDD5),
-    secondary = Color(0xFFF472B6),
-    surface = Color(0xFF120A07),
-    onSurface = Color(0xFFFFEDD5)
+private fun emeraldDark() = indigoDark().copy(
+    primary = EmeraldDarkPrimary,
+    onPrimary = EmeraldDarkOnPrimary,
+    primaryContainer = EmeraldDarkPrimaryContainer,
+    onPrimaryContainer = EmeraldDarkOnPrimaryContainer,
+)
+
+private fun sunsetDark() = indigoDark().copy(
+    primary = SunsetDarkPrimary,
+    onPrimary = SunsetDarkOnPrimary,
+    primaryContainer = SunsetDarkPrimaryContainer,
+    onPrimaryContainer = SunsetDarkOnPrimaryContainer,
+    secondary = SunsetDarkSecondary,
+    secondaryContainer = SunsetDarkSecondaryContainer,
+    onSecondaryContainer = SunsetDarkOnSecondaryContainer,
+)
+
+private fun schemeFor(darkTheme: Boolean, accentTheme: String): ColorScheme = when (accentTheme) {
+    "Emerald" -> if (darkTheme) emeraldDark() else emeraldLight()
+    "Sunset" -> if (darkTheme) sunsetDark() else sunsetLight()
+    else -> if (darkTheme) indigoDark() else indigoLight()
+}
+
+private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalette(
+    primaryTint = if (darkTheme) scheme.onPrimary.copy(alpha = 0.10f) else LightPrimaryTint,
+    iconWell = if (darkTheme) {
+        scheme.onPrimary.copy(alpha = 0.12f)
+    } else {
+        scheme.primaryContainer.copy(alpha = 0.16f)
+    },
+    onIconWell = scheme.primary,
+    hairline = scheme.outlineVariant,
 )
 
 @Composable
 fun AgeMasterTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     accentTheme: String = "Indigo",
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        else -> {
-            when (accentTheme) {
-                "Emerald" -> if (darkTheme) EmeraldDark else EmeraldLight
-                "Sunset" -> if (darkTheme) SunsetDark else SunsetLight
-                else -> if (darkTheme) IndigoDark else IndigoLight
-            }
-        }
+    val scheme = schemeFor(darkTheme, accentTheme)
+    CompositionLocalProvider(LocalAgeMasterPalette provides paletteFor(scheme, darkTheme)) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = Typography,
+            content = content,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
-}
-
-@Composable
-fun MyApplicationTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    AgeMasterTheme(darkTheme = darkTheme, accentTheme = "Indigo", dynamicColor = dynamicColor, content = content)
 }

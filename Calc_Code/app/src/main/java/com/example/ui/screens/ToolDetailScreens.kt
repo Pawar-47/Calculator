@@ -1,325 +1,463 @@
 package com.example.ui.screens
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.engine.AgeCalculatorEngine
+import com.example.ui.components.AgeMasterSwitch
+import com.example.ui.components.CircleAction
+import com.example.ui.components.DateFieldRow
+import com.example.ui.components.HairlineDivider
+import com.example.ui.components.HeroShape
+import com.example.ui.components.IconWell
+import com.example.ui.components.InsetCard
+import com.example.ui.components.InsetRow
+import com.example.ui.components.MonoReadout
+import com.example.ui.components.NumberStepper
+import com.example.ui.components.PageMargin
+import com.example.ui.components.SectionGap
+import com.example.ui.components.TagPill
+import com.example.ui.theme.LocalAgeMasterPalette
+import com.example.ui.theme.MonoBold
+import com.example.ui.theme.MonoMd
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToolDetailScreen(
     toolId: String,
     activeDob: Date = Date(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(getToolTitle(toolId), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when (toolId) {
-                "date_diff" -> DateDifferenceView()
-                "date_add_sub" -> DateAddSubtractView()
-                "working_days" -> WorkingDaysView()
-                "planetary" -> PlanetaryAgeView(activeDob)
-                "milestones" -> MilestonesView(activeDob)
-                "age_comparison" -> AgeComparisonView(activeDob)
-                "eligibility" -> EligibilityView(activeDob)
-                "life_stats" -> LifeStatsView(activeDob)
-                "baby_mode" -> BabyModeView(activeDob)
-                "zodiac" -> ZodiacIntelligenceView(activeDob)
-                else -> DateDifferenceView()
-            }
-        }
+    when (toolId) {
+        "date_diff" -> DateDifferenceView(onBack)
+        "date_add_sub" -> DateAddSubtractView(onBack)
+        "working_days" -> WorkingDaysView(onBack)
+        "planetary" -> PlanetaryAgeView(activeDob, onBack)
+        "milestones" -> MilestonesView(activeDob, onBack)
+        "age_comparison" -> AgeComparisonView(activeDob, onBack)
+        "eligibility" -> EligibilityView(activeDob, onBack)
+        "life_stats" -> LifeStatsView(activeDob, onBack)
+        "baby_mode" -> BabyModeView(activeDob, onBack)
+        "zodiac" -> ZodiacIntelligenceView(activeDob, onBack)
+        else -> DateDifferenceView(onBack)
     }
 }
 
-private fun getToolTitle(id: String): String = when (id) {
-    "date_diff" -> "Date Difference Calculator"
+private fun toolTitle(id: String): String = when (id) {
+    "date_diff" -> "Date Difference"
     "date_add_sub" -> "Add / Subtract Date"
-    "working_days" -> "Working Days Calculator"
-    "planetary" -> "Planetary Age Calculator"
+    "working_days" -> "Working Days"
+    "planetary" -> "Planetary Age"
     "milestones" -> "Personal Milestones"
-    "age_comparison" -> "Advanced Age Comparison"
-    "eligibility" -> "Official Age Eligibility"
+    "age_comparison" -> "Age Comparison"
+    "eligibility" -> "Age Eligibility"
     "life_stats" -> "Life Statistics"
     "baby_mode" -> "Baby Age Mode"
     "zodiac" -> "Zodiac & Intelligence"
-    else -> "Tool Details"
+    else -> "Tool"
 }
 
+private fun formatter(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault())
+
+/** The shell of every tool screen: back action, title, and a scrolling body. */
 @Composable
-private fun DateSelectorRow(
-    label: String,
-    date: Date,
-    dateFormat: SimpleDateFormat,
-    onDateSelected: (Date) -> Unit
+private fun ToolPage(
+    id: String,
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val context = LocalContext.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .clickable {
-                val cal = Calendar.getInstance().apply { time = date }
-                DatePickerDialog(
-                    context,
-                    { _, y, m, d ->
-                        val c = Calendar.getInstance().apply { set(y, m, d) }
-                        onDateSelected(c.time)
-                    },
-                    cal.get(Calendar.YEAR),
-                    cal.get(Calendar.MONTH),
-                    cal.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Text(dateFormat.format(date), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-    }
-}
-
-@Composable
-fun DateDifferenceView() {
-    var startDate by remember { mutableStateOf(Date()) }
-    var endDate by remember { mutableStateOf(Date()) }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
-    val diffResult = remember(startDate, endDate) {
-        AgeCalculatorEngine.calculateDateDifference(startDate, endDate)
-    }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = PageMargin),
     ) {
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateSelectorRow("Start Date", startDate, dateFormat) { startDate = it }
-                DateSelectorRow("End Date", endDate, dateFormat) { endDate = it }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            CircleAction(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                containerColor = palette.primaryTint,
+                tint = scheme.primary,
+                onClick = onBack,
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = toolTitle(id),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = scheme.onSurface,
+                )
+                Text(
+                    text = "AgeMaster calculator",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                )
             }
         }
-
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth()
+        Spacer(modifier = Modifier.height(SectionGap))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            content()
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+/** The filled result panel: one headline value and any supporting readouts under it. */
+@Composable
+private fun ResultCard(
+    label: String,
+    value: String,
+    rows: List<Pair<String, String>> = emptyList(),
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HeroShape)
+            .background(scheme.primaryContainer)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onPrimaryContainer,
+            letterSpacing = 1.2.sp,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall,
+            color = scheme.onPrimary,
+        )
+        if (rows.isNotEmpty()) {
+            HorizontalDivider(color = scheme.onPrimaryContainer.copy(alpha = 0.15f))
+            rows.forEach { (key, readout) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = key,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onPrimaryContainer,
+                    )
+                    Text(
+                        text = readout,
+                        style = MonoMd,
+                        color = scheme.onPrimary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A labelled number with a stepper, the input of the date-arithmetic tools. */
+@Composable
+private fun StepperField(
+    label: String,
+    value: Int,
+    minimum: Int = 0,
+    onValueChange: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        NumberStepper(
+            value = value,
+            onDecrease = { if (value > minimum) onValueChange(value - 1) },
+            onIncrease = { onValueChange(value + 1) },
+        )
+    }
+}
+
+/** Two pills on one trough, the design system's segmented control. */
+@Composable
+private fun PillToggle(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerLow)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEachIndexed { index, option ->
+            val selected = index == selectedIndex
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(36.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) scheme.surfaceContainerLowest else Color.Transparent)
+                    .clickable(role = Role.Button) { onSelected(index) },
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Exact Difference",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    text = option,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) scheme.primary else scheme.onSurfaceVariant,
                 )
-                Text(
-                    "${diffResult.years} Years, ${diffResult.months} Months, ${diffResult.days} Days",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
-                Text("Total Days: %,d".format(diffResult.totalDays))
-                Text("Total Weeks: %,d".format(diffResult.weeks))
-                Text("Total Hours: %,d".format(diffResult.totalHours))
-                Text("Total Minutes: %,d".format(diffResult.totalMinutes))
             }
         }
     }
 }
 
 @Composable
-fun DateAddSubtractView() {
+private fun DateDifferenceView(onBack: () -> Unit) {
+    var startDate by remember { mutableStateOf(Date()) }
+    var endDate by remember {
+        mutableStateOf(Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, 30) }.time)
+    }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
+    val diff = remember(startDate, endDate) {
+        AgeCalculatorEngine.calculateDateDifference(startDate, endDate)
+    }
+
+    ToolPage("date_diff", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Start date",
+                date = startDate,
+                icon = Icons.Default.Event,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { startDate = it },
+            )
+            HairlineDivider()
+            DateFieldRow(
+                label = "End date",
+                date = endDate,
+                icon = Icons.Default.Event,
+                wellColor = scheme.secondaryContainer,
+                iconTint = scheme.onSecondaryContainer,
+                onDateSelected = { endDate = it },
+            )
+        }
+        ResultCard(
+            label = "Exact difference",
+            value = "${diff.years} Y, ${diff.months} M, ${diff.days} D",
+            rows = listOf(
+                "Total days" to "%,d".format(diff.totalDays),
+                "Total weeks" to "%,d".format(diff.weeks),
+                "Total hours" to "%,d".format(diff.totalHours),
+                "Total minutes" to "%,d".format(diff.totalMinutes),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun DateAddSubtractView(onBack: () -> Unit) {
     var baseDate by remember { mutableStateOf(Date()) }
     var isAdd by remember { mutableStateOf(true) }
     var years by remember { mutableIntStateOf(0) }
     var months by remember { mutableIntStateOf(0) }
     var weeks by remember { mutableIntStateOf(0) }
     var days by remember { mutableIntStateOf(30) }
-    val dateFormat = remember { SimpleDateFormat("EEEE, dd MMM yyyy", Locale.getDefault()) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
     val resultDate = remember(baseDate, years, months, weeks, days, isAdd) {
         AgeCalculatorEngine.addSubtractDate(baseDate, years, months, weeks, days, isAdd)
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Card(shape = RoundedCornerShape(16.dp)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DateSelectorRow("Base Date", baseDate, SimpleDateFormat("dd MMM yyyy", Locale.getDefault())) {
-                        baseDate = it
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = isAdd, onClick = { isAdd = true }, label = { Text("Add (+)") })
-                        FilterChip(selected = !isAdd, onClick = { isAdd = false }, label = { Text("Subtract (-)") })
-                    }
-                    StepperRow("Years", years) { years = it }
-                    StepperRow("Months", months) { months = it }
-                    StepperRow("Weeks", weeks) { weeks = it }
-                    StepperRow("Days", days) { days = it }
-                }
-            }
-        }
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth()
+    ToolPage("date_add_sub", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Base date",
+                date = baseDate,
+                icon = Icons.Default.Today,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { baseDate = it },
+            )
+            HairlineDivider()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Resulting Date", style = MaterialTheme.typography.labelLarge)
-                    Text(dateFormat.format(resultDate), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                }
+                PillToggle(
+                    options = listOf("Add (+)", "Subtract (−)"),
+                    selectedIndex = if (isAdd) 0 else 1,
+                    onSelected = { isAdd = it == 0 },
+                )
+                StepperField("Years", years) { years = it }
+                StepperField("Months", months) { months = it }
+                StepperField("Weeks", weeks) { weeks = it }
+                StepperField("Days", days) { days = it }
             }
         }
+        ResultCard(
+            label = "Resulting date",
+            value = formatter("EEE, dd MMM yyyy").format(resultDate),
+        )
     }
 }
 
 @Composable
-private fun StepperRow(label: String, value: Int, onValueChange: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("$label: $value", style = MaterialTheme.typography.bodyLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { if (value > 0) onValueChange(value - 1) }) { Text("-") }
-            OutlinedButton(onClick = { onValueChange(value + 1) }) { Text("+") }
-        }
-    }
-}
-
-@Composable
-fun WorkingDaysView() {
+private fun WorkingDaysView(onBack: () -> Unit) {
     var startDate by remember { mutableStateOf(Date()) }
     var endDate by remember {
         mutableStateOf(Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, 30) }.time)
     }
     var includeWeekends by remember { mutableStateOf(false) }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
     val workingDays = remember(startDate, endDate, includeWeekends) {
         AgeCalculatorEngine.calculateWorkingDays(startDate, endDate, includeWeekends)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateSelectorRow("Start Date", startDate, dateFormat) { startDate = it }
-                DateSelectorRow("End Date", endDate, dateFormat) { endDate = it }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Include Weekends (Sat/Sun)")
-                    Switch(checked = includeWeekends, onCheckedChange = { includeWeekends = it })
-                }
-            }
+    ToolPage("working_days", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Start date",
+                date = startDate,
+                icon = Icons.Default.Event,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { startDate = it },
+            )
+            HairlineDivider()
+            DateFieldRow(
+                label = "End date",
+                date = endDate,
+                icon = Icons.Default.Event,
+                wellColor = scheme.secondaryContainer,
+                iconTint = scheme.onSecondaryContainer,
+                onDateSelected = { endDate = it },
+            )
+            HairlineDivider()
+            InsetRow(
+                leading = {
+                    IconWell(
+                        icon = Icons.Default.DateRange,
+                        containerColor = scheme.tertiaryContainer,
+                        tint = scheme.onTertiaryContainer,
+                    )
+                },
+                title = "Include weekends",
+                subtitle = "Count Saturday and Sunday too",
+                trailing = {
+                    AgeMasterSwitch(checked = includeWeekends) { includeWeekends = it }
+                },
+            )
         }
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Total Working Days", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("$workingDays days", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            }
-        }
+        ResultCard(
+            label = if (includeWeekends) "Total days" else "Total working days",
+            value = "$workingDays days",
+        )
     }
 }
 
 @Composable
-fun PlanetaryAgeView(activeDob: Date) {
+private fun PlanetaryAgeView(activeDob: Date, onBack: () -> Unit) {
     val planetaryAges = remember(activeDob) {
         AgeCalculatorEngine.calculatePlanetaryAges(activeDob)
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(
-                "Astronomical comparison based on planetary orbital periods:",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        items(planetaryAges) { planet ->
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            ) {
+    ToolPage("planetary", onBack) {
+        Text(
+            text = "Astronomical comparison based on each planet's orbital period.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        InsetCard {
+            planetaryAges.forEachIndexed { index, planet ->
+                if (index > 0) HairlineDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text(text = planet.planet, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "Orbital Period: ${planet.orbitalPeriodDays} Earth days",
+                            text = planet.planet,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "Orbital period ${planet.orbitalPeriodDays} Earth days",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
                         text = "${planet.age} yrs",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -328,51 +466,66 @@ fun PlanetaryAgeView(activeDob: Date) {
 }
 
 @Composable
-fun MilestonesView(activeDob: Date) {
+private fun MilestonesView(activeDob: Date, onBack: () -> Unit) {
     val milestones = remember(activeDob) {
         AgeCalculatorEngine.calculateMilestones(activeDob)
     }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val dateFormatter = remember { formatter("dd MMM yyyy") }
+    val scheme = MaterialTheme.colorScheme
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(milestones) { m ->
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (m.isAchieved)
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                    else
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                )
-            ) {
+    ToolPage("milestones", onBack) {
+        InsetCard {
+            milestones.forEachIndexed { index, milestone ->
+                if (index > 0) HairlineDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = m.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(text = m.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text = "Date: ${dateFormat.format(m.targetDate)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        if (m.isAchieved) {
-                            Badge(containerColor = MaterialTheme.colorScheme.secondary) { Text("Achieved") }
+                    IconWell(
+                        icon = Icons.Default.EmojiEvents,
+                        containerColor = if (milestone.isAchieved) {
+                            scheme.surfaceContainerLow
                         } else {
-                            Text(
-                                "${m.daysRemaining} days left",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                            scheme.tertiaryContainer
+                        },
+                        tint = if (milestone.isAchieved) {
+                            scheme.onSurfaceVariant
+                        } else {
+                            scheme.onTertiaryContainer
+                        },
+                    )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = milestone.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
+                        )
+                        Text(
+                            text = milestone.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = dateFormatter.format(milestone.targetDate),
+                            style = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    if (milestone.isAchieved) {
+                        TagPill(
+                            text = "Achieved",
+                            containerColor = scheme.surfaceContainerLow,
+                            contentColor = scheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            text = "${milestone.daysRemaining} d",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.primary,
+                        )
                     }
                 }
             }
@@ -381,209 +534,231 @@ fun MilestonesView(activeDob: Date) {
 }
 
 @Composable
-fun AgeComparisonView(activeDob: Date) {
-    var dob1 by remember(activeDob) { mutableStateOf(activeDob) }
-    var dob2 by remember {
+private fun AgeComparisonView(activeDob: Date, onBack: () -> Unit) {
+    var firstDob by remember(activeDob) { mutableStateOf(activeDob) }
+    var secondDob by remember {
         mutableStateOf(Calendar.getInstance().apply { add(Calendar.YEAR, -22) }.time)
     }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
-    val diff = remember(dob1, dob2) {
-        val earlier = if (dob1.before(dob2)) dob1 else dob2
-        val later = if (dob1.before(dob2)) dob2 else dob1
+    val diff = remember(firstDob, secondDob) {
+        val earlier = if (firstDob.before(secondDob)) firstDob else secondDob
+        val later = if (firstDob.before(secondDob)) secondDob else firstDob
         AgeCalculatorEngine.calculateDateDifference(earlier, later)
     }
-    val olderName = if (dob1.before(dob2)) "Person 1" else if (dob2.before(dob1)) "Person 2" else "Same age"
+    val olderName = when {
+        firstDob.before(secondDob) -> "Person 1"
+        secondDob.before(firstDob) -> "Person 2"
+        else -> "Neither"
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateSelectorRow("Person 1 DOB", dob1, dateFormat) { dob1 = it }
-                DateSelectorRow("Person 2 DOB", dob2, dateFormat) { dob2 = it }
-            }
+    ToolPage("age_comparison", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Person 1 date of birth",
+                date = firstDob,
+                icon = Icons.Default.Event,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { firstDob = it },
+            )
+            HairlineDivider()
+            DateFieldRow(
+                label = "Person 2 date of birth",
+                date = secondDob,
+                icon = Icons.Default.Event,
+                wellColor = scheme.secondaryContainer,
+                iconTint = scheme.onSecondaryContainer,
+                onDateSelected = { secondDob = it },
+            )
         }
-
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Comparison Result", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    if (olderName == "Same age") "Both people share the same birthday." else "$olderName is older by:",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    "${diff.years} Years, ${diff.months} Months, ${diff.days} Days",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text("Total difference: %,d days".format(diff.totalDays))
-            }
-        }
+        ResultCard(
+            label = "Comparison result",
+            value = if (olderName == "Neither") "Same age" else "$olderName is older by",
+            rows = listOf(
+                "Gap" to "${diff.years} Y, ${diff.months} M, ${diff.days} D",
+                "Total days" to "%,d".format(diff.totalDays),
+            ),
+        )
     }
 }
 
 @Composable
-fun EligibilityView(activeDob: Date) {
+private fun EligibilityView(activeDob: Date, onBack: () -> Unit) {
     var dob by remember(activeDob) { mutableStateOf(activeDob) }
     var targetDate by remember { mutableStateOf(Date()) }
     var minYears by remember { mutableIntStateOf(18) }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
     val age = remember(dob, targetDate) { AgeCalculatorEngine.calculateAge(dob, targetDate) }
     val isEligible = age.years >= minYears
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateSelectorRow("Date of Birth", dob, dateFormat) { dob = it }
-                DateSelectorRow("Eligibility Cutoff Date", targetDate, dateFormat) { targetDate = it }
-                StepperRow("Minimum Age (Years)", minYears) { if (it >= 1) minYears = it }
+    ToolPage("eligibility", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Date of birth",
+                date = dob,
+                icon = Icons.Default.Event,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { dob = it },
+            )
+            HairlineDivider()
+            DateFieldRow(
+                label = "Eligibility cutoff date",
+                date = targetDate,
+                icon = Icons.Default.Event,
+                wellColor = scheme.secondaryContainer,
+                iconTint = scheme.onSecondaryContainer,
+                onDateSelected = { targetDate = it },
+            )
+            HairlineDivider()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            ) {
+                StepperField("Minimum age (years)", minYears, minimum = 1) { minYears = it }
             }
         }
-
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isEligible) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
+        ResultCard(
+            label = "Eligibility",
+            value = if (isEligible) "Eligible" else "Not eligible",
+            rows = listOf(
+                "Age at cutoff" to "${age.years} Y, ${age.months} M, ${age.days} D",
+                "Required" to "$minYears+ years",
             ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = if (isEligible) "ELIGIBLE" else "NOT ELIGIBLE",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Age on ${dateFormat.format(targetDate)}: ${age.years} yrs, ${age.months} mos, ${age.days} days (Required: $minYears+ years).",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        }
+        )
     }
 }
 
 @Composable
-fun LifeStatsView(activeDob: Date) {
+private fun LifeStatsView(activeDob: Date, onBack: () -> Unit) {
     val stats = remember(activeDob) { AgeCalculatorEngine.calculateLifeStats(activeDob) }
     val rows = listOf(
-        "Estimated Heartbeats" to "%,d beats".format(stats.heartbeats),
-        "Estimated Breaths" to "%,d breaths".format(stats.breaths),
-        "Estimated Sleep" to "%,d hours".format(stats.sleepHours),
-        "Weekends Experienced" to "%,d weekends".format(stats.weekends),
-        "Full Moons Seen" to "%,d full moons".format(stats.fullMoons),
-        "Solar Orbit Traveled" to "%,d km".format(stats.distanceKm)
+        "Estimated heartbeats" to "%,d".format(stats.heartbeats),
+        "Estimated breaths" to "%,d".format(stats.breaths),
+        "Estimated sleep" to "%,d hours".format(stats.sleepHours),
+        "Weekends experienced" to "%,d".format(stats.weekends),
+        "Full moons seen" to "%,d".format(stats.fullMoons),
+        "Solar orbit traveled" to "%,d km".format(stats.distanceKm),
     )
+    val scheme = MaterialTheme.colorScheme
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(
-                "Estimated lifetime totals based on standard physiological and astronomical averages:",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    ToolPage("life_stats", onBack) {
+        Text(
+            text = "Lifetime totals from standard physiological and astronomical averages.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = scheme.onSurfaceVariant,
+        )
+        InsetCard {
+            rows.forEachIndexed { index, (label, value) ->
+                if (index > 0) HairlineDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurface,
+                    )
+                    Text(
+                        text = value,
+                        style = MonoBold.copy(color = scheme.primary),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BabyModeView(activeDob: Date, onBack: () -> Unit) {
+    var dob by remember(activeDob) { mutableStateOf(activeDob) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
+    val age = remember(dob) { AgeCalculatorEngine.calculateAge(dob) }
+    val daysAfterWeeks = age.totalDays % 7L
+
+    ToolPage("baby_mode", onBack) {
+        InsetCard {
+            DateFieldRow(
+                label = "Baby date of birth",
+                date = dob,
+                icon = Icons.Default.Favorite,
+                wellColor = palette.primaryTint,
+                iconTint = scheme.primary,
+                onDateSelected = { dob = it },
             )
         }
-        items(rows) { (label, value) ->
-            Card(shape = RoundedCornerShape(16.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(label, style = MaterialTheme.typography.bodyLarge)
-                    Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
+        ResultCard(
+            label = "Baby age summary",
+            value = "${age.totalMonths} months, ${age.days} days",
+            rows = listOf(
+                "Weeks" to "${age.totalWeeks} w, $daysAfterWeeks d",
+                "Total days" to "%,d".format(age.totalDays),
+            ),
+        )
     }
 }
 
 @Composable
-fun BabyModeView(activeDob: Date) {
-    var dob by remember(activeDob) { mutableStateOf(activeDob) }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
-    val age = remember(dob) { AgeCalculatorEngine.calculateAge(dob) }
-    val remainingDaysAfterWeeks = age.totalDays % 7L
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                DateSelectorRow("Baby Date of Birth", dob, dateFormat) { dob = it }
-            }
-        }
-
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Baby Age Summary", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("${age.totalMonths} Months, ${age.days} Days", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("${age.totalWeeks} Weeks and $remainingDaysAfterWeeks Days", style = MaterialTheme.typography.bodyLarge)
-                Text("Total Days: %,d days".format(age.totalDays), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-@Composable
-fun ZodiacIntelligenceView(activeDob: Date) {
-    val res = remember(activeDob) { AgeCalculatorEngine.calculateAge(activeDob) }
-    val items = listOf(
-        "Western Zodiac" to res.zodiacSign,
-        "Chinese Zodiac" to res.chineseZodiac,
-        "Birthstone" to res.birthstone,
-        "Birth Flower" to res.birthFlower,
-        "Birth Weekday" to res.birthWeekday,
-        "Birth Season" to res.birthSeason,
-        "Generation" to res.generation
+private fun ZodiacIntelligenceView(activeDob: Date, onBack: () -> Unit) {
+    val result = remember(activeDob) { AgeCalculatorEngine.calculateAge(activeDob) }
+    val rows = listOf(
+        "Western zodiac" to result.zodiacSign,
+        "Chinese zodiac" to result.chineseZodiac,
+        "Birthstone" to result.birthstone,
+        "Birth flower" to result.birthFlower,
+        "Birth weekday" to result.birthWeekday,
+        "Birth season" to result.birthSeason,
+        "Generation" to result.generation,
     )
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(items) { (label, value) ->
-            Card(shape = RoundedCornerShape(16.dp)) {
+    ToolPage("zodiac", onBack) {
+        InsetCard {
+            rows.forEachIndexed { index, (label, value) ->
+                if (index > 0) HairlineDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label, style = MaterialTheme.typography.bodyLarge)
-                    Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = value,
+                        style = MonoBold.copy(color = scheme.primary),
+                    )
                 }
             }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            IconWell(
+                icon = Icons.Default.Public,
+                containerColor = palette.primaryTint,
+                tint = scheme.primary,
+            )
+            MonoReadout(
+                label = "Birthday",
+                value = formatter("dd MMM yyyy").format(activeDob),
+            )
         }
     }
 }

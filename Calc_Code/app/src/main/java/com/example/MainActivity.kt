@@ -4,14 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -21,6 +24,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.ui.components.AgeMasterBottomBar
+import com.example.ui.components.BottomTab
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.PeopleScreen
 import com.example.ui.screens.SettingsScreen
@@ -30,121 +35,122 @@ import com.example.ui.theme.AgeMasterTheme
 import com.example.ui.viewmodel.AgeMasterViewModel
 import java.util.Date
 
-sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
-    object Home : Screen("home", "Home", Icons.Default.Cake)
-    object Tools : Screen("tools", "Tools", Icons.Default.Calculate)
-    object People : Screen("people", "People", Icons.Default.Group)
-    object Settings : Screen("settings", "Settings", Icons.Default.Settings)
-}
+private const val ROUTE_HOME = "home"
+private const val ROUTE_TOOLS = "tools"
+private const val ROUTE_PEOPLE = "people"
+private const val ROUTE_SETTINGS = "settings"
+private const val ROUTE_TOOL_DETAIL = "tool_detail"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val viewModel: AgeMasterViewModel = viewModel()
-            val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
-            val accentTheme by viewModel.accentTheme.collectAsStateWithLifecycle()
-            val timeFormat24 by viewModel.timeFormat24.collectAsStateWithLifecycle()
+            AgeMasterApp()
+        }
+    }
+}
 
-            val dob by viewModel.dob.collectAsStateWithLifecycle()
-            val referenceDate by viewModel.referenceDate.collectAsStateWithLifecycle()
-            val ageResult by viewModel.ageResult.collectAsStateWithLifecycle()
-            val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+@Composable
+private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
+    val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
+    val accentTheme by viewModel.accentTheme.collectAsStateWithLifecycle()
+    val timeFormat24 by viewModel.timeFormat24.collectAsStateWithLifecycle()
 
-            val navController = rememberNavController()
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
+    val dob by viewModel.dob.collectAsStateWithLifecycle()
+    val referenceDate by viewModel.referenceDate.collectAsStateWithLifecycle()
+    val ageResult by viewModel.ageResult.collectAsStateWithLifecycle()
+    val profiles by viewModel.profiles.collectAsStateWithLifecycle()
 
-            val items = listOf(Screen.Home, Screen.Tools, Screen.People, Screen.Settings)
+    AgeMasterTheme(darkTheme = darkMode, accentTheme = accentTheme) {
+        val navController = rememberNavController()
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoute = backStackEntry?.destination?.route
+        val tabs = listOf(
+            BottomTab(ROUTE_HOME, "Home", Icons.Default.Cake),
+            BottomTab(ROUTE_TOOLS, "Tools", Icons.Default.Calculate),
+            BottomTab(ROUTE_PEOPLE, "People", Icons.Default.Group),
+            BottomTab(ROUTE_SETTINGS, "Settings", Icons.Default.Settings),
+        )
 
-            AgeMasterTheme(darkTheme = darkMode, accentTheme = accentTheme) {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    bottomBar = {
-                        if (currentRoute == Screen.Home.route || currentRoute == Screen.Tools.route || currentRoute == Screen.People.route || currentRoute == Screen.Settings.route) {
-                            NavigationBar {
-                                items.forEach { screen ->
-                                    NavigationBarItem(
-                                        icon = { Icon(screen.icon, contentDescription = screen.title) },
-                                        label = { Text(screen.title) },
-                                        selected = currentRoute == screen.route,
-                                        onClick = {
-                                            navController.navigate(screen.route) {
-                                                popUpTo(navController.graph.findStartDestination().id) {
-                                                    saveState = true
-                                                }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-                                        }
-                                    )
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (tabs.any { it.route == currentRoute }) {
+                    AgeMasterBottomBar(
+                        tabs = tabs,
+                        currentRoute = currentRoute,
+                        onSelect = { route ->
+                            navController.navigate(route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
                                 }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                        }
-                    }
-                ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = Screen.Home.route,
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable(Screen.Home.route) {
-                            HomeScreen(
-                                dob = dob,
-                                referenceDate = referenceDate,
-                                ageResult = ageResult,
-                                profiles = profiles,
-                                onDobChanged = { viewModel.setDob(it) },
-                                onReferenceDateChanged = { viewModel.setReferenceDate(it) },
-                                onNavigateToTool = { toolId ->
-                                    navController.navigate("tool_detail/$toolId")
-                                },
-                                onSelectProfile = { profile ->
-                                    viewModel.setDob(Date(profile.dateOfBirthMillis))
-                                }
-                            )
-                        }
-                        composable(Screen.Tools.route) {
-                            ToolsScreen(
-                                onSelectTool = { toolId ->
-                                    navController.navigate("tool_detail/$toolId")
-                                }
-                            )
-                        }
-                        composable(Screen.People.route) {
-                            PeopleScreen(
-                                profiles = profiles,
-                                onAddProfile = { viewModel.addProfile(it) },
-                                onDeleteProfile = { viewModel.deleteProfile(it) },
-                                onSelectProfile = { profile ->
-                                    viewModel.setDob(Date(profile.dateOfBirthMillis))
-                                    navController.navigate(Screen.Home.route)
-                                }
-                            )
-                        }
-                        composable(Screen.Settings.route) {
-                            SettingsScreen(
-                                darkMode = darkMode,
-                                accentTheme = accentTheme,
-                                timeFormat24 = timeFormat24,
-                                onDarkModeChanged = { viewModel.setDarkMode(it) },
-                                onAccentThemeChanged = { viewModel.setAccentTheme(it) },
-                                onTimeFormatChanged = { viewModel.setTimeFormat24(it) }
-                            )
-                        }
-                        composable(
-                            route = "tool_detail/{toolId}",
-                            arguments = listOf(navArgument("toolId") { type = NavType.StringType })
-                        ) { backStackEntry ->
-                            val toolId = backStackEntry.arguments?.getString("toolId") ?: "date_diff"
-                            ToolDetailScreen(
-                                toolId = toolId,
-                                activeDob = dob,
-                                onBack = { navController.popBackStack() }
-                            )
-                        }
-                    }
+                        },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = ROUTE_HOME,
+                modifier = Modifier.padding(innerPadding),
+            ) {
+                composable(ROUTE_HOME) {
+                    HomeScreen(
+                        dob = dob,
+                        referenceDate = referenceDate,
+                        ageResult = ageResult,
+                        profiles = profiles,
+                        onDobChanged = { viewModel.setDob(it) },
+                        onReferenceDateChanged = { viewModel.setReferenceDate(it) },
+                        onNavigateToTool = { toolId ->
+                            navController.navigate("$ROUTE_TOOL_DETAIL/$toolId")
+                        },
+                        onSelectProfile = { profile ->
+                            viewModel.setDob(Date(profile.dateOfBirthMillis))
+                        },
+                    )
+                }
+                composable(ROUTE_TOOLS) {
+                    ToolsScreen(
+                        onSelectTool = { toolId ->
+                            navController.navigate("$ROUTE_TOOL_DETAIL/$toolId")
+                        },
+                    )
+                }
+                composable(ROUTE_PEOPLE) {
+                    PeopleScreen(
+                        profiles = profiles,
+                        onAddProfile = { viewModel.addProfile(it) },
+                        onDeleteProfile = { viewModel.deleteProfile(it) },
+                        onSelectProfile = { profile ->
+                            viewModel.setDob(Date(profile.dateOfBirthMillis))
+                            navController.navigate(ROUTE_HOME)
+                        },
+                    )
+                }
+                composable(ROUTE_SETTINGS) {
+                    SettingsScreen(
+                        darkMode = darkMode,
+                        accentTheme = accentTheme,
+                        timeFormat24 = timeFormat24,
+                        onDarkModeChanged = { viewModel.setDarkMode(it) },
+                        onAccentThemeChanged = { viewModel.setAccentTheme(it) },
+                        onTimeFormatChanged = { viewModel.setTimeFormat24(it) },
+                    )
+                }
+                composable(
+                    route = "$ROUTE_TOOL_DETAIL/{toolId}",
+                    arguments = listOf(navArgument("toolId") { type = NavType.StringType }),
+                ) { entry ->
+                    ToolDetailScreen(
+                        toolId = entry.arguments?.getString("toolId") ?: "date_diff",
+                        activeDob = dob,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
             }
         }
