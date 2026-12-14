@@ -258,6 +258,7 @@ fun AgeMasterDatePickerDialog(
                         modifier = Modifier.weight(1f),
                         onPrevious = { shiftYear(-1) },
                         onNext = { shiftYear(1) },
+                        onLabelClick = { showYears = true },
                     )
                 }
 
@@ -321,6 +322,7 @@ private fun StepperGroup(
     mono: Boolean = false,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    onLabelClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
@@ -335,6 +337,14 @@ private fun StepperGroup(
         StepArrow(Icons.Default.ChevronLeft, "Previous", onPrevious)
         Text(
             text = label,
+            modifier = if (onLabelClick == null) {
+                Modifier
+            } else {
+                Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onLabelClick)
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            },
             style = if (mono) MonoBold else MaterialTheme.typography.titleSmall,
             color = scheme.onSurface,
             maxLines = 1,

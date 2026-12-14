@@ -245,7 +245,7 @@ fun HomeScreen(
                     )
                     HeroFact(
                         icon = Icons.Default.EmojiEvents,
-                        label = "Next B'day",
+                        label = "Next Birthday",
                         value = "${ageResult.nextBirthdayDays} days",
                     )
                 }
