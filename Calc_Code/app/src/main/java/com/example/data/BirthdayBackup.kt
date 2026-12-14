@@ -117,12 +117,12 @@ object BirthdayBackup {
     /** The birthdays already in the phone's contacts, as profiles. */
     fun fromContacts(context: Context): List<ProfileEntity> {
         val profiles = mutableListOf<ProfileEntity>()
-        val query = ContactsContract.CommonDataKinds.Event.CONTENT_URI
+        val query = ContactsContract.Data.CONTENT_URI
         val projection = arrayOf(
-            ContactsContract.CommonDataKinds.Event.DISPLAY_NAME,
+            ContactsContract.Contacts.DISPLAY_NAME,
             ContactsContract.CommonDataKinds.Event.START_DATE,
         )
-        val selection = "${ContactsContract.CommonDataKinds.Event.MIMETYPE} = ? " +
+        val selection = "${ContactsContract.Data.MIMETYPE} = ? " +
             "AND ${ContactsContract.CommonDataKinds.Event.TYPE} = ?"
         val arguments = arrayOf(
             ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE,
@@ -131,7 +131,7 @@ object BirthdayBackup {
 
         val cursor = context.contentResolver.query(query, projection, selection, arguments, null)
         cursor?.use {
-            val nameIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Event.DISPLAY_NAME)
+            val nameIndex = it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME)
             val dateIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Event.START_DATE)
             while (it.moveToNext()) {
                 val name = if (nameIndex >= 0) it.getString(nameIndex) else null
