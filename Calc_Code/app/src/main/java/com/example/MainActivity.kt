@@ -6,9 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -70,7 +70,7 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
         val tabs = listOf(
-            BottomTab(ROUTE_HOME, "Home", Icons.Default.Cake),
+            BottomTab(ROUTE_HOME, "Home", Icons.Default.Home),
             BottomTab(ROUTE_TOOLS, "Tools", Icons.Default.Calculate),
             BottomTab(ROUTE_PEOPLE, "People", Icons.Default.Group),
             BottomTab(ROUTE_SETTINGS, "Settings", Icons.Default.Settings),
