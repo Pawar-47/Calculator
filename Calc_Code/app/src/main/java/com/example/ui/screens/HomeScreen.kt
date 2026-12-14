@@ -58,7 +58,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.ProfileEntity
+import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AgeMasterDatePickerDialog
@@ -112,6 +114,9 @@ fun HomeScreen(
     val upcoming = remember(profiles) {
         profiles.sortedBy { BirthdayMath.daysUntil(Date(it.dateOfBirthMillis)) }
     }
+    // The birthday facts follow the date of birth itself, never the reference date, so the strip
+    // cannot lag behind the picker.
+    val birthFacts = remember(dob) { AgeCalculatorEngine.calculateAge(dob, dob) }
     val shownDate = remember(dob) { dateFormatter.format(dob) }
     val referenceShown = remember(referenceDate) { dateFormatter.format(referenceDate) }
 
@@ -121,7 +126,7 @@ fun HomeScreen(
             start = PageMargin,
             end = PageMargin,
             top = 12.dp,
-            bottom = 24.dp,
+            bottom = 6.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -209,7 +214,7 @@ fun HomeScreen(
                     )
                     Box(
                         Modifier
-                            .size(width = 1.dp, height = 48.dp)
+                            .size(width = 1.dp, height = 54.dp)
                             .background(palette.hairline),
                     )
                     DateHalf(
@@ -381,35 +386,45 @@ fun HomeScreen(
                         AboutYouFact(
                             icon = Icons.Default.AutoAwesome,
                             label = "Zodiac",
-                            value = ageResult.zodiacSign,
+                            value = birthFacts.zodiacSign,
+                            containerColor = palette.violetTint,
+                            tint = palette.onVioletTint,
                             modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 42.dp).background(palette.hairline))
+                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Diamond,
                             label = "Stone",
-                            value = ageResult.birthstone,
+                            value = birthFacts.birthstone,
+                            containerColor = palette.skyTint,
+                            tint = palette.onSkyTint,
                             modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 42.dp).background(palette.hairline))
+                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Pets,
                             label = "Chinese",
-                            value = ageResult.chineseZodiac,
+                            value = birthFacts.chineseZodiac,
+                            containerColor = palette.amberTint,
+                            tint = palette.onAmberTint,
                             modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 42.dp).background(palette.hairline))
+                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.LocalFlorist,
                             label = "Flower",
-                            value = ageResult.birthFlower,
+                            value = birthFacts.birthFlower,
+                            containerColor = palette.mintTint,
+                            tint = palette.onMintTint,
                             modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.size(width = 1.dp, height = 42.dp).background(palette.hairline))
+                        Box(Modifier.size(width = 1.dp, height = 64.dp).background(palette.hairline))
                         AboutYouFact(
                             icon = Icons.Default.Groups,
                             label = "Gen",
-                            value = ageResult.generation,
+                            value = birthFacts.generation,
+                            containerColor = palette.roseTint,
+                            tint = palette.onRoseTint,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -497,13 +512,13 @@ private fun DateHalf(
     Row(
         modifier = modifier
             .clickable(role = Role.Button) { pickerOpen = true }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(start = 12.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
+                .size(30.dp)
                 .clip(CircleShape)
                 .background(wellColor),
             contentAlignment = Alignment.Center,
@@ -512,22 +527,26 @@ private fun DateHalf(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(17.dp),
+                modifier = Modifier.size(16.dp),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = value,
-                style = MonoBold,
+                style = MonoBold.copy(fontSize = 13.sp, lineHeight = 18.sp),
                 color = scheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                softWrap = false,
             )
         }
     }
@@ -647,27 +666,37 @@ private fun HeroFact(
     }
 }
 
-/** One fact of the "More About You" strip: icon, label, value, stacked. */
+/** One fact of the "More About You" strip: a tinted mark, its label, its value. */
 @Composable
 private fun AboutYouFact(
     icon: ImageVector,
     label: String,
     value: String,
+    containerColor: Color,
+    tint: Color,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
     Column(
-        modifier = modifier.padding(horizontal = 2.dp),
+        modifier = modifier.padding(horizontal = 2.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(containerColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(17.dp),
+            )
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -676,7 +705,7 @@ private fun AboutYouFact(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 15.sp),
             color = palette.onHeroSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
