@@ -365,7 +365,7 @@ fun HomeScreen(
             HeroSurfaceCard {
                 Column(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -383,41 +383,50 @@ fun HomeScreen(
                             color = palette.onHeroSurface,
                         )
                     }
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
                         AboutYouFact(
                             icon = Icons.Default.AutoAwesome,
                             label = "Zodiac",
                             value = birthFacts.zodiacSign,
                             containerColor = palette.violetTint,
                             tint = palette.onVioletTint,
+                            modifier = Modifier.weight(1f),
                         )
+                        AboutRule(palette.hairline)
                         AboutYouFact(
                             icon = Icons.Default.Diamond,
                             label = "Stone",
-                            value = birthFacts.birthstone,
+                            value = shortFact(birthFacts.birthstone),
                             containerColor = palette.skyTint,
                             tint = palette.onSkyTint,
+                            modifier = Modifier.weight(1f),
                         )
+                        AboutRule(palette.hairline)
                         AboutYouFact(
                             icon = Icons.Default.Pets,
                             label = "Chinese",
                             value = birthFacts.chineseZodiac,
                             containerColor = palette.amberTint,
                             tint = palette.onAmberTint,
+                            modifier = Modifier.weight(1f),
                         )
+                        AboutRule(palette.hairline)
                         AboutYouFact(
                             icon = Icons.Default.LocalFlorist,
                             label = "Flower",
-                            value = birthFacts.birthFlower,
+                            value = shortFact(birthFacts.birthFlower),
                             containerColor = palette.mintTint,
                             tint = palette.onMintTint,
+                            modifier = Modifier.weight(1f),
                         )
+                        AboutRule(palette.hairline)
                         AboutYouFact(
                             icon = Icons.Default.Groups,
                             label = "Gen",
-                            value = birthFacts.generation,
+                            value = shortGeneration(birthFacts.generation),
                             containerColor = palette.roseTint,
                             tint = palette.onRoseTint,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -658,7 +667,7 @@ private fun HeroFact(
     }
 }
 
-/** One fact of the "More About You" strip: a tinted mark, its label, its value on the right. */
+/** One fact of the "More About You" strip: a tinted mark, its label, its value. */
 @Composable
 private fun AboutYouFact(
     icon: ImageVector,
@@ -670,16 +679,14 @@ private fun AboutYouFact(
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Column(
+        modifier = modifier.padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(24.dp)
+                .size(28.dp)
                 .clip(CircleShape)
                 .background(containerColor),
             contentAlignment = Alignment.Center,
@@ -688,26 +695,47 @@ private fun AboutYouFact(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(15.dp),
             )
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
             color = scheme.onSurfaceVariant,
-            modifier = Modifier.width(52.dp),
             maxLines = 1,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
             color = palette.onHeroSurface,
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.End,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** The hairline between two facts of the strip. */
+@Composable
+private fun AboutRule(color: Color) {
+    Box(
+        Modifier
+            .size(width = 1.dp, height = 56.dp)
+            .background(color),
+    )
+}
+
+/** The first of the design's alternatives, so a stone or a flower fits one line. */
+private fun shortFact(value: String): String = value.substringBefore(" / ").trim()
+
+/** A generation in a few characters: "Millennial", "Gen Z", "Boomer". */
+private fun shortGeneration(value: String): String = when {
+    value.startsWith("Generation Alpha") -> "Gen Alpha"
+    value.startsWith("Generation Z") -> "Gen Z"
+    value.startsWith("Millennial") -> "Millennial"
+    value.startsWith("Generation X") -> "Gen X"
+    value.startsWith("Baby Boomer") -> "Boomer"
+    else -> "Silent"
 }
 
 @Composable
