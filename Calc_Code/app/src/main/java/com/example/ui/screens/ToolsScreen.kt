@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -17,8 +19,8 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
@@ -33,11 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.BadgePageHeader
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
-import com.example.ui.components.PageHeader
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SearchField
 import com.example.ui.components.SectionGap
@@ -49,13 +51,13 @@ private data class Tool(
     val title: String,
     val description: String,
     val icon: ImageVector,
+    val containerColor: Color,
+    val tint: Color,
 )
 
 private data class ToolGroup(
     val title: String,
     val tools: List<Tool>,
-    val wellColor: Color,
-    val iconTint: Color,
 )
 
 @Composable
@@ -67,101 +69,117 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
     val groups = listOf(
         ToolGroup(
             title = "Date & Duration",
-            wellColor = palette.primaryTint,
-            iconTint = scheme.primary,
             tools = listOf(
                 Tool(
                     "date_diff",
                     "Date Difference",
                     "Exact years, months, weeks, and days between dates",
                     Icons.Default.CompareArrows,
+                    palette.roseTint,
+                    palette.onRoseTint,
                 ),
                 Tool(
                     "date_add_sub",
                     "Add / Subtract Date",
                     "Offset any date by days, weeks, months, or years",
                     Icons.Default.Update,
+                    palette.primaryTint,
+                    scheme.primary,
                 ),
                 Tool(
                     "working_days",
                     "Working Days Calculator",
                     "Count business days excluding weekends and holidays",
                     Icons.Default.Work,
+                    palette.skyTint,
+                    palette.onSkyTint,
                 ),
                 Tool(
                     "leap_year",
                     "Leap Year Finder",
                     "Check any year, and the days in its February",
                     Icons.Default.Event,
+                    palette.mintTint,
+                    palette.onMintTint,
                 ),
                 Tool(
                     "day_of_week",
                     "Day of the Week",
                     "The weekday and day number of any date",
                     Icons.Default.Today,
+                    palette.amberTint,
+                    palette.onAmberTint,
                 ),
             ),
         ),
         ToolGroup(
             title = "Comparison & Eligibility",
-            wellColor = scheme.secondaryContainer,
-            iconTint = scheme.onSecondaryContainer,
             tools = listOf(
                 Tool(
                     "age_comparison",
                     "Advanced Age Comparison",
                     "Compare two people's ages and exact gap",
                     Icons.Default.People,
+                    palette.violetTint,
+                    palette.onVioletTint,
                 ),
                 Tool(
                     "eligibility",
                     "Official Age Eligibility",
                     "Check requirements for education, jobs, or exams",
                     Icons.Default.Verified,
+                    scheme.secondaryContainer,
+                    scheme.onSecondaryContainer,
                 ),
             ),
         ),
         ToolGroup(
             title = "Milestones & Cosmic",
-            wellColor = scheme.tertiaryContainer,
-            iconTint = scheme.onTertiaryContainer,
             tools = listOf(
                 Tool(
                     "milestones",
                     "Personal Milestones",
                     "Upcoming 10,000th day, billion seconds, and decades",
                     Icons.Default.EmojiEvents,
+                    palette.amberTint,
+                    palette.onAmberTint,
                 ),
                 Tool(
                     "planetary",
                     "Planetary Age Calculator",
                     "Your age on Mercury, Venus, Mars, and beyond",
                     Icons.Default.Public,
+                    palette.mintTint,
+                    palette.onMintTint,
                 ),
             ),
         ),
         ToolGroup(
             title = "Special Calculators",
-            wellColor = palette.primaryTint,
-            iconTint = scheme.primary,
             tools = listOf(
                 Tool(
                     "life_stats",
                     "Life Statistics",
                     "Estimated heartbeats, breaths, sleep, and distance",
                     Icons.Default.Favorite,
+                    palette.roseTint,
+                    palette.onRoseTint,
                 ),
                 Tool(
                     "baby_mode",
                     "Baby Age Mode",
                     "Months, weeks, and days for the very first year",
                     Icons.Default.ChildCare,
+                    palette.skyTint,
+                    palette.onSkyTint,
                 ),
                 Tool(
                     "zodiac",
                     "Zodiac & Intelligence",
                     "Signs, birthstone, birth flower, and generation",
                     Icons.Default.AutoAwesome,
+                    palette.violetTint,
+                    palette.onVioletTint,
                 ),
             ),
         ),
@@ -185,13 +203,14 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
         contentPadding = PaddingValues(
             start = PageMargin,
             end = PageMargin,
-            top = 24.dp,
+            top = 20.dp,
             bottom = 32.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(SectionGap),
     ) {
         item {
-            PageHeader(
+            BadgePageHeader(
+                icon = Icons.Default.Calculate,
                 title = "Tools",
                 subtitle = "Advanced Calculators & Utilities",
             )
@@ -217,8 +236,9 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
                             leading = {
                                 IconWell(
                                     icon = tool.icon,
-                                    containerColor = group.wellColor,
-                                    tint = group.iconTint,
+                                    containerColor = tool.containerColor,
+                                    tint = tool.tint,
+                                    shape = CircleShape,
                                 )
                             },
                             title = tool.title,

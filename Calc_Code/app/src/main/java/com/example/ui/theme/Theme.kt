@@ -21,6 +21,19 @@ data class AgeMasterPalette(
     val iconWell: Color,
     val onIconWell: Color,
     val hairline: Color,
+    val heroSurface: Color,
+    val heroSurfaceEnd: Color,
+    val onHeroSurface: Color,
+    val roseTint: Color,
+    val onRoseTint: Color,
+    val mintTint: Color,
+    val onMintTint: Color,
+    val amberTint: Color,
+    val onAmberTint: Color,
+    val skyTint: Color,
+    val onSkyTint: Color,
+    val violetTint: Color,
+    val onVioletTint: Color,
 )
 
 val LocalAgeMasterPalette = staticCompositionLocalOf {
@@ -29,6 +42,19 @@ val LocalAgeMasterPalette = staticCompositionLocalOf {
         iconWell = LightPrimaryContainer.copy(alpha = 0.16f),
         onIconWell = LightPrimary,
         hairline = LightOutlineVariant,
+        heroSurface = LightHeroSurface,
+        heroSurfaceEnd = LightHeroSurfaceEnd,
+        onHeroSurface = LightOnHeroSurface,
+        roseTint = LightRoseTint,
+        onRoseTint = LightOnRoseTint,
+        mintTint = LightMintTint,
+        onMintTint = LightOnMintTint,
+        amberTint = LightAmberTint,
+        onAmberTint = LightOnAmberTint,
+        skyTint = LightSkyTint,
+        onSkyTint = LightOnSkyTint,
+        violetTint = LightVioletTint,
+        onVioletTint = LightOnVioletTint,
     )
 }
 
@@ -143,6 +169,19 @@ private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalet
     },
     onIconWell = scheme.primary,
     hairline = scheme.outlineVariant,
+    heroSurface = if (darkTheme) DarkHeroSurface else LightHeroSurface,
+    heroSurfaceEnd = if (darkTheme) DarkHeroSurfaceEnd else LightHeroSurfaceEnd,
+    onHeroSurface = if (darkTheme) DarkOnHeroSurface else LightOnHeroSurface,
+    roseTint = if (darkTheme) DarkRoseTint else LightRoseTint,
+    onRoseTint = if (darkTheme) DarkOnRoseTint else LightOnRoseTint,
+    mintTint = if (darkTheme) DarkMintTint else LightMintTint,
+    onMintTint = if (darkTheme) DarkOnMintTint else LightOnMintTint,
+    amberTint = if (darkTheme) DarkAmberTint else LightAmberTint,
+    onAmberTint = if (darkTheme) DarkOnAmberTint else LightOnAmberTint,
+    skyTint = if (darkTheme) DarkSkyTint else LightSkyTint,
+    onSkyTint = if (darkTheme) DarkOnSkyTint else LightOnSkyTint,
+    violetTint = if (darkTheme) DarkVioletTint else LightVioletTint,
+    onVioletTint = if (darkTheme) DarkOnVioletTint else LightOnVioletTint,
 )
 
 @Composable

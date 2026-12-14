@@ -29,9 +29,11 @@ import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,11 +49,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.AccentPicker
 import com.example.ui.components.AgeMasterSwitch
+import com.example.ui.components.AppBadge
+import com.example.ui.components.BadgePageHeader
 import com.example.ui.components.HairlineDivider
+import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
-import com.example.ui.components.PageHeader
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionLabel
@@ -107,7 +111,8 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(SectionGap),
     ) {
         item {
-            PageHeader(
+            BadgePageHeader(
+                icon = Icons.Default.Settings,
                 title = "Settings",
                 subtitle = "Appearance & Preferences",
             )
@@ -123,8 +128,9 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.DarkMode,
-                            containerColor = palette.primaryTint,
-                            tint = scheme.primary,
+                            containerColor = palette.violetTint,
+                            tint = palette.onVioletTint,
+                            shape = CircleShape,
                         )
                     },
                     title = "Dark Theme",
@@ -146,8 +152,9 @@ fun SettingsScreen(
                     ) {
                         IconWell(
                             icon = Icons.Default.Palette,
-                            containerColor = scheme.secondaryContainer,
-                            tint = scheme.onSecondaryContainer,
+                            containerColor = palette.roseTint,
+                            tint = palette.onRoseTint,
+                            shape = CircleShape,
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
@@ -179,6 +186,7 @@ fun SettingsScreen(
                             icon = Icons.Default.NotificationsActive,
                             containerColor = palette.primaryTint,
                             tint = scheme.primary,
+                            shape = CircleShape,
                         )
                     },
                     title = "Birthday Notifications",
@@ -261,6 +269,7 @@ fun SettingsScreen(
                                 icon = Icons.Default.Warning,
                                 containerColor = scheme.errorContainer,
                                 tint = scheme.onErrorContainer,
+                                shape = CircleShape,
                             )
                         },
                         title = "Allow exact alarms",
@@ -274,8 +283,9 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.BatterySaver,
-                            containerColor = scheme.tertiaryContainer,
-                            tint = scheme.onTertiaryContainer,
+                            containerColor = palette.skyTint,
+                            tint = palette.onSkyTint,
+                            shape = CircleShape,
                         )
                     },
                     title = "Keep reminders on time",
@@ -295,8 +305,9 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.Schedule,
-                            containerColor = palette.primaryTint,
-                            tint = scheme.primary,
+                            containerColor = palette.skyTint,
+                            tint = palette.onSkyTint,
+                            shape = CircleShape,
                         )
                     },
                     title = "24-Hour Time Format",
@@ -313,7 +324,7 @@ fun SettingsScreen(
         }
 
         item {
-            InsetCard {
+            HeroSurfaceCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -321,13 +332,10 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    IconWell(
-                        icon = Icons.Default.Cake,
-                        containerColor = scheme.primaryContainer,
-                        tint = scheme.onPrimaryContainer,
+                    AppBadge(
+                        icon = Icons.Default.HourglassTop,
                         size = 48.dp,
                         iconSize = 24.dp,
-                        shape = RoundedCornerShape(16.dp),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
@@ -337,11 +345,11 @@ fun SettingsScreen(
                             Text(
                                 text = "AgeMaster",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = scheme.onSurface,
+                                color = palette.onHeroSurface,
                             )
                             TagPill(
                                 text = "v1.1",
-                                containerColor = scheme.surfaceContainer,
+                                containerColor = scheme.surfaceContainerLowest,
                                 contentColor = scheme.onSurfaceVariant,
                             )
                         }

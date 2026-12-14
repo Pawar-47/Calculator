@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgeMaster — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0891B2',
+        'emerald-swatch': '#059669',
+        'sunset-swatch': '#EA580C',
+        'indigo-swatch': '#3730A3',
+        'light-primary': '#1F108E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3730A3',
+        'light-on-primary-container': '#E2DFFF',
+        'light-primary-tint': '#F2EFFF',
+        'light-on-primary-tint': '#1F108E',
+        'light-secondary': '#006780',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DDF4FF',
+        'light-on-secondary-container': '#004E61',
+        'light-tertiary': '#7A3003',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE6',
+        'light-on-tertiary-container': '#571F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FE',
+        'light-on-background': '#1A1C1F',
+        'light-surface': '#F9F9FE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F8',
+        'light-surface-container': '#EDEDF2',
+        'light-surface-container-high': '#E8E8ED',
+        'light-on-surface': '#1A1C1F',
+        'light-on-surface-variant': '#464553',
+        'light-outline': '#777584',
+        'light-outline-variant': '#E2E2E7',
+        'light-hero-surface': '#EEF1FF',
+        'light-hero-surface-end': '#E5E6FA',
+        'light-on-hero-surface': '#14113B',
+        'light-rose-tint': '#FCE7F3',
+        'light-on-rose-tint': '#BE185D',
+        'light-mint-tint': '#DCFCE7',
+        'light-on-mint-tint': '#15803D',
+        'light-amber-tint': '#FEF3C7',
+        'light-on-amber-tint': '#B45309',
+        'light-sky-tint': '#E0F2FE',
+        'light-on-sky-tint': '#0369A1',
+        'light-violet-tint': '#EDE9FE',
+        'light-on-violet-tint': '#6D28D9',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#231691',
+        'dark-primary-container': '#3730A3',
+        'dark-on-primary-container': '#E2DFFF',
+        'dark-primary-tint': '#231691',
+        'dark-on-primary-tint': '#E2DFFF',
+        'dark-secondary': '#6CD3F7',
+        'dark-on-secondary': '#003543',
+        'dark-secondary-container': '#004E61',
+        'dark-on-secondary-container': '#B7EAFF',
+        'dark-tertiary': '#FFB694',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#7A3003',
+        'dark-on-tertiary-container': '#FFDBCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111317',
+        'dark-on-background': '#E2E2E7',
+        'dark-surface': '#111317',
+        'dark-surface-container-lowest': '#1A1C1F',
+        'dark-surface-container-low': '#1E2023',
+        'dark-surface-container': '#282A2E',
+        'dark-surface-container-high': '#333539',
+        'dark-on-surface': '#E2E2E7',
+        'dark-on-surface-variant': '#C8C4D5',
+        'dark-outline': '#918F9E',
+        'dark-outline-variant': '#302F3C',
+        'dark-hero-surface': '#1B1B2F',
+        'dark-hero-surface-end': '#23223D',
+        'dark-on-hero-surface': '#ECEBFF',
+        'dark-rose-tint': '#3B1528',
+        'dark-on-rose-tint': '#F9A8D4',
+        'dark-mint-tint': '#0E3322',
+        'dark-on-mint-tint': '#86EFAC',
+        'dark-amber-tint': '#38230A',
+        'dark-on-amber-tint': '#FCD34D',
+        'dark-sky-tint': '#0E2B3D',
+        'dark-on-sky-tint': '#7DD3FC',
+        'dark-violet-tint': '#281B45',
+        'dark-on-violet-tint': '#C4B5FD',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between pb-16" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="w-full max-w-md mx-auto px-page-margin pt-3 pb-3 flex-1 flex flex-col justify-between gap-2.5">
+
+      <!-- Top App Header with OEM App Icon -->
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-light-primary-container to-light-primary dark:from-dark-primary-container dark:to-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">hourglass_top</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-title-md text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="title-md">AgeMaster</h1>
+            <p class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Your Age, Precisely Calculated</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Share summary" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-sm transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
+          </button>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reset dates" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-sm transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact 2-Column Date Inputs Card -->
+      <section aria-label="Date inputs">
+        <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg border border-light-outline-variant dark:border-dark-outline-variant shadow-sm grid grid-cols-2 divide-x divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+          <button type="button" class="px-3 py-2.5 flex items-center gap-2 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[17px]">calendar_month</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Date of Birth</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">20 Mar 1984</span>
+            </div>
+          </button>
+          <button type="button" class="px-3 py-2.5 flex items-center gap-2 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[17px]">event_available</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Reference Date</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">15 Dec 2026</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Luminous Hero Exact Age Card -->
+      <section aria-label="Exact age summary">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-gradient-to-br from-light-surface-container-lowest via-light-hero-surface to-light-hero-surface-end dark:from-dark-surface-container-lowest dark:via-dark-hero-surface dark:to-dark-hero-surface-end text-light-on-hero-surface dark:text-dark-on-hero-surface rounded-xl px-gutter-md py-4 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col gap-3">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm">
+              <span class="material-symbols-outlined text-[15px] text-light-on-amber-tint dark:text-dark-on-amber-tint" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <span class="font-label text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Your Exact Age</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface tabular-nums" data-design-text-token="label-sm">43rd Year</span>
+          </header>
+
+          <div class="grid grid-cols-3 text-center py-1">
+            <div class="flex flex-col items-center">
+              <span class="font-display text-display-lg-mobile text-light-on-hero-surface dark:text-dark-on-hero-surface tabular-nums" data-design-text-token="display-lg-mobile">42</span>
+              <span class="font-title text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Years</span>
+            </div>
+            <div class="flex flex-col items-center border-x border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-display text-display-lg-mobile text-light-on-hero-surface dark:text-dark-on-hero-surface tabular-nums" data-design-text-token="display-lg-mobile">8</span>
+              <span class="font-title text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Months</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <span class="font-display text-display-lg-mobile text-light-on-hero-surface dark:text-dark-on-hero-surface tabular-nums" data-design-text-token="display-lg-mobile">25</span>
+              <span class="font-title text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Days</span>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-2 gap-gutter-sm">
+            <div class="flex items-center justify-center gap-2">
+              <span class="w-7 h-7 rounded-md bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Born On</span>
+                <span class="font-title text-label-lg text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-lg">Tuesday</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-l border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="w-7 h-7 rounded-md bg-light-violet-tint dark:bg-dark-violet-tint text-light-on-violet-tint dark:text-dark-on-violet-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">cake</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Next Birthday</span>
+                <span class="font-title text-label-lg text-light-on-hero-surface dark:text-dark-on-hero-surface tabular-nums" data-design-text-token="label-lg">95 Days</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Lifetime Statistics (Compact 6-Tile Multi-Accent Grid) -->
+      <section aria-label="Lifetime statistics" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-light-on-hero-surface dark:text-dark-on-hero-surface" aria-hidden="true">bar_chart</span>
+            <h2 class="font-title text-title-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="title-sm">Lifetime Statistics</h2>
+          </div>
+          <button type="button" class="inline-flex items-center gap-0.5 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">View All</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 items-stretch">
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Days</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">15,610</span>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-rose-tint dark:bg-dark-rose-tint text-light-on-rose-tint dark:text-dark-on-rose-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">date_range</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Weeks</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">2,230</span>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-mint-tint dark:bg-dark-mint-tint text-light-on-mint-tint dark:text-dark-on-mint-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">event_note</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Months</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">512</span>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-amber-tint dark:bg-dark-amber-tint text-light-on-amber-tint dark:text-dark-on-amber-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">schedule</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Hours</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">374,640</span>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-sky-tint dark:bg-dark-sky-tint text-light-on-sky-tint dark:text-dark-on-sky-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">timer</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Minutes</span>
+              <span class="font-title text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">22,478,400</span>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-lg px-3 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex items-center gap-2.5 h-full">
+            <span class="w-8 h-8 rounded-full bg-light-violet-tint dark:bg-dark-violet-tint text-light-on-violet-tint dark:text-dark-on-violet-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">hourglass_bottom</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Total Seconds</span>
+              <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-md">1,348,704,000</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Compact More About You Strip -->
+      <section aria-label="More about you">
+        <article class="bg-gradient-to-b from-light-hero-surface to-light-hero-surface-end dark:from-dark-hero-surface dark:to-dark-hero-surface-end rounded-xl px-3 py-3 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+            <h2 class="font-title text-title-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="title-sm">More About You</h2>
+          </div>
+
+          <div class="grid grid-cols-5 divide-x divide-light-outline-variant dark:divide-dark-outline-variant text-center">
+            <div class="flex flex-col items-center gap-0.5 px-0.5 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Zodiac</span>
+              <span class="font-title text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Pisces</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 px-0.5 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">diamond</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Stone</span>
+              <span class="font-title text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Aqua</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 px-0.5 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Chinese</span>
+              <span class="font-title text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Rat</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 px-0.5 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_florist</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Flower</span>
+              <span class="font-title text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Daffodil</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 px-0.5 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Gen</span>
+              <span class="font-title text-label-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="label-sm">Gen Y</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Compact Quick Tools (4-Column Pastel OEM Cards) -->
+      <section aria-label="Quick tools" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-light-on-hero-surface dark:text-dark-on-hero-surface" aria-hidden="true">build</span>
+            <h2 class="font-title text-title-sm text-light-on-hero-surface dark:text-dark-on-hero-surface" data-design-text-token="title-sm">Quick Tools</h2>
+          </div>
+          <a href="#tools" class="inline-flex items-center gap-0.5 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">Explore All</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 items-stretch">
+          <a href="#date-diff" class="bg-light-rose-tint dark:bg-dark-rose-tint rounded-lg py-2.5 px-1.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col items-center text-center justify-center gap-1 h-full transition-transform duration-state-change active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-light-on-rose-tint dark:text-dark-on-rose-tint" aria-hidden="true">compare_arrows</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Date Diff</span>
+          </a>
+
+          <a href="#planetary-age" class="bg-light-mint-tint dark:bg-dark-mint-tint rounded-lg py-2.5 px-1.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col items-center text-center justify-center gap-1 h-full transition-transform duration-state-change active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-light-on-mint-tint dark:text-dark-on-mint-tint" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">public</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Planetary</span>
+          </a>
+
+          <a href="#milestones" class="bg-light-amber-tint dark:bg-dark-amber-tint rounded-lg py-2.5 px-1.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col items-center text-center justify-center gap-1 h-full transition-transform duration-state-change active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-light-on-amber-tint dark:text-dark-on-amber-tint" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Milestones</span>
+          </a>
+
+          <a href="#fun-facts" class="bg-light-sky-tint dark:bg-dark-sky-tint rounded-lg py-2.5 px-1.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col items-center text-center justify-center gap-1 h-full transition-transform duration-state-change active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-light-on-sky-tint dark:text-dark-on-sky-tint" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Fun Facts</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-md mx-auto grid grid-cols-4 h-16 px-gutter-sm items-center">
+        <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary">
+          <span class="px-4 py-1 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="#tools" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="px-4 py-1 rounded-full inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tools</span>
+        </a>
+        <a href="#people" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="px-4 py-1 rounded-full inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">People</span>
+        </a>
+        <a href="#settings" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="px-4 py-1 rounded-full inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -70,14 +71,16 @@ import com.example.data.ProfileEntity
 import com.example.engine.AgeCalculatorEngine
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AgeMasterSwitch
+import com.example.ui.components.BadgePageHeader
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
+import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
-import com.example.ui.components.PageHeader
 import com.example.ui.components.PageMargin
+import com.example.ui.components.PillButton
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.SearchField
 import com.example.ui.components.SectionGap
@@ -206,8 +209,9 @@ fun PeopleScreen(
             .fillMaxSize()
             .padding(horizontal = PageMargin),
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
-        PageHeader(
+        Spacer(modifier = Modifier.height(20.dp))
+        BadgePageHeader(
+            icon = Icons.Default.Group,
             title = "People",
             subtitle = "Saved Profiles & Birthdays",
         ) {
@@ -246,11 +250,7 @@ fun PeopleScreen(
                 Spacer(modifier = Modifier.height(SectionGap))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Family", "Friends", "Anniversaries").forEach { hint ->
-                        TagPill(
-                            text = hint,
-                            containerColor = scheme.surfaceContainerLow,
-                            contentColor = scheme.onSurfaceVariant,
-                        )
+                        PillButton(text = hint, onClick = { addDialogOpen = true })
                     }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
@@ -359,7 +359,7 @@ fun PeopleScreen(
 private fun EmptyProfilesCard(onAdd: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    InsetCard {
+    HeroSurfaceCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -371,7 +371,8 @@ private fun EmptyProfilesCard(onAdd: () -> Unit) {
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(palette.primaryTint),
+                    .background(scheme.surfaceContainerLowest)
+                    .border(1.dp, palette.hairline, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -388,7 +389,8 @@ private fun EmptyProfilesCard(onAdd: () -> Unit) {
                 Text(
                     text = "No profiles saved yet",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = scheme.onSurface,
+                    color = palette.onHeroSurface,
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = "Save birthdays and anniversaries for family and friends to track upcoming milestones.",

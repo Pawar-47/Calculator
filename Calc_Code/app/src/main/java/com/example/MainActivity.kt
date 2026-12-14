@@ -115,6 +115,7 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                         onSelectProfile = { profile ->
                             viewModel.setDob(Date(profile.dateOfBirthMillis))
                         },
+                        onOpenTools = { navController.navigate(ROUTE_TOOLS) },
                     )
                 }
                 composable(ROUTE_TOOLS) {

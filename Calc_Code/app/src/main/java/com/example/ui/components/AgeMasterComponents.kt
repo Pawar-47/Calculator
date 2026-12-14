@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -167,11 +168,19 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 /** White grouped inset card with a hairline border, the canvas of every list. */
 @Composable
 fun InsetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = 2.dp,
+                shape = CardShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.05f),
+                spotColor = scheme.primary.copy(alpha = 0.05f),
+            )
             .clip(CardShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape),
         content = content,
     )
@@ -360,8 +369,16 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
+            .shadow(
+                elevation = 2.dp,
+                shape = WellShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.05f),
+                spotColor = scheme.primary.copy(alpha = 0.05f),
+            )
             .clip(WellShape)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainerLowest)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, WellShape)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -626,4 +643,278 @@ fun NumberStepper(
             onClick = onIncrease,
         )
     }
+}
+
+
+/** The gradient app mark the updated design puts at the left of every screen header. */
+@Composable
+fun AppBadge(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    iconSize: Dp = 24.dp,
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CardShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.primary,
+                    ),
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+/** A screen header with the app badge: mark, title and subtitle, any round actions on the right. */
+@Composable
+fun BadgePageHeader(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    badgeSize: Dp = 44.dp,
+    badgeIconSize: Dp = 24.dp,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val palette = LocalAgeMasterPalette.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            AppBadge(icon = icon, size = badgeSize, iconSize = badgeIconSize)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = palette.onHeroSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions,
+        )
+    }
+}
+
+/** The luminous gradient panel: the hero exact-age card, the empty state, the about card. */
+@Composable
+fun HeroSurfaceCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 4.dp,
+                shape = CardShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.06f),
+                spotColor = scheme.primary.copy(alpha = 0.06f),
+            )
+            .clip(CardShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.surfaceContainerLowest,
+                        palette.heroSurface,
+                        palette.heroSurfaceEnd,
+                    ),
+                ),
+            )
+            .border(1.dp, palette.hairline, CardShape),
+        content = content,
+    )
+}
+
+/** "Lifetime Statistics" over its grid: the icon and title, with an action on the right. */
+@Composable
+fun SectionHeading(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+    actionText: String? = null,
+    actionIcon: ImageVector? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val headingColor = color ?: LocalAgeMasterPalette.current.onHeroSurface
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = headingColor,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = headingColor,
+            )
+        }
+        if (actionText != null && onAction != null) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = actionText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.primary,
+                )
+                if (actionIcon != null) {
+                    Icon(
+                        imageVector = actionIcon,
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One compact statistic: a tinted circle, its label, and the count in label-lg. */
+@Composable
+fun CompactStatCard(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    containerColor: Color,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .clip(CardShape)
+            .background(scheme.surfaceContainerLowest)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        IconWell(
+            icon = icon,
+            containerColor = containerColor,
+            tint = tint,
+            size = 32.dp,
+            iconSize = 16.dp,
+            shape = CircleShape,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** A quick tool on its own pastel: the icon and the label, no card, no chevron. */
+@Composable
+fun PastelToolTile(
+    icon: ImageVector,
+    label: String,
+    background: Color,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .clip(CardShape)
+            .background(background)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+    }
+}
+
+/** A white pill with a hairline, the quick-start hints of the empty state. */
+@Composable
+fun PillButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = scheme.onSurfaceVariant,
+        modifier = modifier
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerLowest)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
 }
