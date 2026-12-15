@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -578,7 +577,10 @@ fun AgeMasterBottomBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
+                        // Wrap the tab's own content instead of filling: the bar sits in the
+                        // Scaffold's bottom slot, whose max height is the whole screen, so
+                        // fillMaxHeight here stretched the bar over the entire display.
+                        .heightIn(min = 48.dp)
                         .clickable(role = Role.Button) { onSelect(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
