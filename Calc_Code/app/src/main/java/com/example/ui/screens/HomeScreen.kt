@@ -715,10 +715,10 @@ private fun AboutYouFact(
         )
         Text(
             text = value,
-            style = Caption,
+            style = Micro,
             color = palette.onHeroSurface,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
