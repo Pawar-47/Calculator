@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -242,6 +244,15 @@ fun AgeMasterDatePickerDialog(
                     }
                 }
 
+                // The month and the grid scroll between the header and the footer, so the
+                // Select button stays on screen on a short display.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -281,6 +292,7 @@ fun AgeMasterDatePickerDialog(
                         today = if (year == todayYear && month == todayMonth) todayDay else -1,
                         onDaySelected = { day = it },
                     )
+                }
                 }
 
                 HorizontalDivider(color = palette.hairline)
