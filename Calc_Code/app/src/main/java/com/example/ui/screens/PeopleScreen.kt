@@ -253,13 +253,6 @@ fun PeopleScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 EmptyProfilesCard(onAdd = { addDialogOpen = true })
-                Spacer(modifier = Modifier.height(SectionGap))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Family", "Friends", "Anniversaries").forEach { hint ->
-                        PillButton(text = hint, onClick = { addDialogOpen = true })
-                    }
-                }
-                Spacer(modifier = Modifier.height(24.dp))
             }
         } else {
             LazyColumn(
@@ -402,23 +395,28 @@ private fun EmptyProfilesCard(onAdd: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "No profiles saved yet",
+                    text = "Track family & friends",
                     style = MaterialTheme.typography.headlineMedium,
                     color = palette.onHeroSurface,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Save birthdays and anniversaries for family and friends to track upcoming milestones.",
+                    text = "Save birthdays and anniversaries to get instant countdowns and milestone reminders.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
             PrimaryButton(
-                text = "Add First Profile",
+                text = "Add New Profile",
                 icon = Icons.Default.PersonAdd,
                 onClick = onAdd,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Family", "Friends", "Anniversaries").forEach { hint ->
+                    PillButton(text = hint, onClick = onAdd)
+                }
+            }
         }
     }
 }
