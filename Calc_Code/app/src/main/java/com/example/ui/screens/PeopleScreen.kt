@@ -217,7 +217,6 @@ fun PeopleScreen(
     ) {
         Spacer(modifier = Modifier.height(20.dp))
         BadgePageHeader(
-            icon = Icons.Default.Group,
             title = "People",
             subtitle = "Saved Profiles & Birthdays",
         ) {

@@ -186,3 +186,13 @@ val Micro = TextStyle(
     lineHeight = 13.sp,
     letterSpacing = 0.3.sp,
 )
+
+
+/** The design's headline numbers in the cards: Sora semibold at 16px. */
+val FigValue = TextStyle(
+    fontFamily = Sora,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 16.sp,
+    lineHeight = 22.sp,
+    fontFeatureSettings = "tnum",
+)

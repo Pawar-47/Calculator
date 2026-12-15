@@ -219,7 +219,6 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
     ) {
         item {
             BadgePageHeader(
-                icon = Icons.Default.Calculate,
                 title = "Tools",
                 subtitle = "Advanced Calculators & Utilities",
             )

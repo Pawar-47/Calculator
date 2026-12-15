@@ -113,7 +113,6 @@ fun SettingsScreen(
     ) {
         item {
             BadgePageHeader(
-                icon = Icons.Default.Settings,
                 title = "Settings",
                 subtitle = "Appearance & Preferences",
             )

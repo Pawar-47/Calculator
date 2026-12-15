@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +43,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,10 +52,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ui.theme.ACCENT_THEMES
 import com.example.ui.theme.Caption
 import com.example.ui.theme.CobaltSwatch
 import com.example.ui.theme.EmeraldSwatch
+import com.example.ui.theme.FigValue
 import com.example.ui.theme.IndigoSwatch
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.Micro
@@ -181,14 +186,14 @@ fun InsetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             .fillMaxWidth()
             .shadow(
                 elevation = 2.dp,
-                shape = CardShape,
+                shape = HeroShape,
                 clip = false,
                 ambientColor = scheme.primary.copy(alpha = 0.05f),
                 spotColor = scheme.primary.copy(alpha = 0.05f),
             )
-            .clip(CardShape)
+            .clip(HeroShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape),
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape),
         content = content,
     )
 }
@@ -586,7 +591,7 @@ fun AgeMasterBottomBar(
                     Spacer(Modifier.height(3.dp))
                     Box(
                         Modifier
-                            .size(width = 20.dp, height = 2.dp)
+                            .size(width = 40.dp, height = 2.dp)
                             .clip(CircleShape)
                             .background(
                                 if (isSelected) scheme.primary else Color.Transparent,
@@ -694,15 +699,30 @@ fun AppBadge(
     }
 }
 
-/** A screen header with the app badge: mark, title and subtitle, any round actions on the right. */
+/** The age ring and hourglass mark, as the reference shows it in every header. */
+@Composable
+fun AppMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    shape: Shape = RoundedCornerShape(12.dp),
+) {
+    Image(
+        painter = painterResource(R.drawable.agemaster_mark),
+        contentDescription = "AgeMaster",
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .size(size)
+            .clip(shape),
+    )
+}
+
+/** A screen header with the app mark: the mark, title and subtitle, any round actions on the right. */
 @Composable
 fun BadgePageHeader(
-    icon: ImageVector,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    badgeSize: Dp = 44.dp,
-    badgeIconSize: Dp = 24.dp,
+    badgeSize: Dp = 40.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val palette = LocalAgeMasterPalette.current
@@ -713,19 +733,21 @@ fun BadgePageHeader(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AppBadge(icon = icon, size = badgeSize, iconSize = badgeIconSize)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            AppMark(size = badgeSize)
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = palette.onHeroSurface,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -793,7 +815,7 @@ fun SectionHeading(
         ) {
             Box(
                 Modifier
-                    .size(width = 3.dp, height = 16.dp)
+                    .size(width = 4.dp, height = 16.dp)
                     .clip(CircleShape)
                     .background(scheme.primary),
             )
@@ -842,34 +864,29 @@ fun SectionHeading(
     }
 }
 
-/** One compact statistic: a tinted circle, its label, and the count in label-lg. */
+/** One statistic: its mark in the accent, the label, and the value in the design's figure face. */
 @Composable
 fun CompactStatCard(
     icon: ImageVector,
     label: String,
     value: String,
-    containerColor: Color,
-    tint: Color,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier
-            .height(64.dp)
-            .clip(CardShape)
+            .clip(HeroShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
-            .padding(horizontal = 12.dp),
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        IconWell(
-            icon = icon,
-            containerColor = containerColor,
-            tint = tint,
-            size = 32.dp,
-            iconSize = 16.dp,
-            shape = CircleShape,
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = scheme.primary,
+            modifier = Modifier.size(20.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
@@ -881,8 +898,7 @@ fun CompactStatCard(
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                style = FigValue,
                 color = scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

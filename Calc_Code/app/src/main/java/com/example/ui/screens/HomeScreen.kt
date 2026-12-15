@@ -64,7 +64,7 @@ import com.example.data.ProfileEntity
 import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.BirthdayMath
-import com.example.ui.components.AppBadge
+import com.example.ui.components.AppMark
 import com.example.ui.components.CircleAction
 import com.example.ui.components.CompactStatCard
 import com.example.ui.components.HairlineDivider
@@ -230,12 +230,11 @@ private fun HomeHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AppBadge(icon = Icons.Default.HourglassTop, size = 40.dp, iconSize = 22.dp)
+            AppMark(size = 40.dp)
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Text(
                     text = "AgeMaster",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = scheme.onSurface,
                 )
                 Text(
@@ -330,10 +329,10 @@ private fun DateCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .height(46.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
+            .border(1.dp, palette.hairline, RoundedCornerShape(24.dp))
             .clickable(role = Role.Button) { pickerOpen = true }
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -358,7 +357,7 @@ private fun DateCard(
             )
             Text(
                 text = formatter.format(date),
-                style = MonoSm,
+                style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurface,
                 maxLines = 1,
                 softWrap = false,
@@ -466,7 +465,7 @@ private fun AgeColumn(value: String, unit: String, modifier: Modifier = Modifier
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.displayMedium,
+            style = MaterialTheme.typography.displayLarge,
             color = scheme.onSurface,
         )
         Text(
@@ -539,16 +538,12 @@ private fun LifetimeStats(ageResult: AgeResult) {
                 icon = Icons.Default.CalendarMonth,
                 label = "Total Days",
                 value = "%,d".format(ageResult.totalDays),
-                containerColor = palette.primaryTint,
-                tint = scheme.primary,
                 modifier = Modifier.weight(1f),
             )
             CompactStatCard(
                 icon = Icons.Default.DateRange,
                 label = "Total Weeks",
                 value = "%,d".format(ageResult.totalWeeks),
-                containerColor = palette.roseTint,
-                tint = palette.onRoseTint,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -560,16 +555,12 @@ private fun LifetimeStats(ageResult: AgeResult) {
                 icon = Icons.Default.Schedule,
                 label = "Total Months",
                 value = "%,d".format(ageResult.totalMonths),
-                containerColor = palette.mintTint,
-                tint = palette.onMintTint,
                 modifier = Modifier.weight(1f),
             )
             CompactStatCard(
                 icon = Icons.Default.HourglassTop,
                 label = "Total Hours",
                 value = "%,d".format(ageResult.totalHours),
-                containerColor = palette.amberTint,
-                tint = palette.onAmberTint,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -754,7 +745,7 @@ private fun UpcomingRow(profile: ProfileEntity, onClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(32.dp)
                 .clip(CircleShape)
                 .background(scheme.surfaceContainerLow),
             contentAlignment = Alignment.Center,
