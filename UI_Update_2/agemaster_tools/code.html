@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgeMaster — Tools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0891B2',
+        'emerald-swatch': '#059669',
+        'sunset-swatch': '#EA580C',
+        'indigo-swatch': '#3730A3',
+        'light-primary': '#0B63E5',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#146EF5',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E8F1FF',
+        'light-on-primary-tint': '#0B63E5',
+        'light-secondary': '#0284C7',
+        'light-on-secondary': '#131313',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#0369A1',
+        'light-tertiary': '#7A3003',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE6',
+        'light-on-tertiary-container': '#571F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F5F7FA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EEF2F7',
+        'light-surface-container': '#E6ECF4',
+        'light-surface-container-high': '#DCE3EE',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E5EAF2',
+        'light-hero-surface': '#FFFFFF',
+        'light-hero-surface-end': '#F8FAFF',
+        'light-on-hero-surface': '#0F172A',
+        'light-rose-tint': '#FCE7F3',
+        'light-on-rose-tint': '#BE185D',
+        'light-mint-tint': '#DCFCE7',
+        'light-on-mint-tint': '#15803D',
+        'light-amber-tint': '#FEF3C7',
+        'light-on-amber-tint': '#B45309',
+        'light-sky-tint': '#E0F2FE',
+        'light-on-sky-tint': '#0369A1',
+        'light-violet-tint': '#EDE9FE',
+        'light-on-violet-tint': '#6D28D9',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B1E3D',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#EFF6FF',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-secondary': '#38BDF8',
+        'dark-on-secondary': '#082F49',
+        'dark-secondary-container': '#0C4A6E',
+        'dark-on-secondary-container': '#BAE6FD',
+        'dark-tertiary': '#FFB694',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#7A3003',
+        'dark-on-tertiary-container': '#FFDBCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-container-lowest': '#1E293B',
+        'dark-surface-container-low': '#273549',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-hero-surface': '#1E293B',
+        'dark-hero-surface-end': '#172554',
+        'dark-on-hero-surface': '#F8FAFC',
+        'dark-rose-tint': '#3B1528',
+        'dark-on-rose-tint': '#F9A8D4',
+        'dark-mint-tint': '#0E3322',
+        'dark-on-mint-tint': '#86EFAC',
+        'dark-amber-tint': '#38230A',
+        'dark-on-amber-tint': '#FCD34D',
+        'dark-sky-tint': '#0E2B3D',
+        'dark-on-sky-tint': '#7DD3FC',
+        'dark-violet-tint': '#281B45',
+        'dark-on-violet-tint': '#C4B5FD',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style id="agemaster-theme-vars">
+    :root[data-accent="indigo"] .bg-light-primary { background-color: #4F46E5 !important; }
+    :root[data-accent="indigo"] .text-light-primary,
+    :root[data-accent="indigo"] .text-light-on-primary-tint { color: #4F46E5 !important; }
+    :root[data-accent="indigo"] .bg-light-primary-tint { background-color: #EEF2FF !important; }
+    :root[data-accent="indigo"].dark .bg-dark-primary { background-color: #818CF8 !important; }
+    :root[data-accent="indigo"].dark .text-dark-primary,
+    :root[data-accent="indigo"].dark .text-dark-on-primary-tint { color: #A5B4FC !important; }
+    :root[data-accent="indigo"].dark .bg-dark-primary-tint { background-color: #1E1B4B !important; }
+
+    :root[data-accent="emerald"] .bg-light-primary { background-color: #059669 !important; }
+    :root[data-accent="emerald"] .text-light-primary,
+    :root[data-accent="emerald"] .text-light-on-primary-tint { color: #059669 !important; }
+    :root[data-accent="emerald"] .bg-light-primary-tint { background-color: #ECFDF5 !important; }
+    :root[data-accent="emerald"].dark .bg-dark-primary { background-color: #34D399 !important; }
+    :root[data-accent="emerald"].dark .text-dark-primary,
+    :root[data-accent="emerald"].dark .text-dark-on-primary-tint { color: #6EE7B7 !important; }
+    :root[data-accent="emerald"].dark .bg-dark-primary-tint { background-color: #064E3B !important; }
+
+    :root[data-accent="sunset"] .bg-light-primary { background-color: #EA580C !important; }
+    :root[data-accent="sunset"] .text-light-primary,
+    :root[data-accent="sunset"] .text-light-on-primary-tint { color: #EA580C !important; }
+    :root[data-accent="sunset"] .bg-light-primary-tint { background-color: #FFF7ED !important; }
+    :root[data-accent="sunset"].dark .bg-dark-primary { background-color: #FB923C !important; }
+    :root[data-accent="sunset"].dark .text-dark-primary,
+    :root[data-accent="sunset"].dark .text-dark-on-primary-tint { color: #FDBA74 !important; }
+    :root[data-accent="sunset"].dark .bg-dark-primary-tint { background-color: #431407 !important; }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('agemaster_dark') === 'true') {
+          document.documentElement.classList.add('dark');
+        }
+        var accent = localStorage.getItem('agemaster_accent');
+        if (accent) document.documentElement.setAttribute('data-accent', accent);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="w-full max-w-5xl mx-auto px-1 sm:px-2.5 md:px-6 pt-gutter-lg flex flex-col gap-gutter-md md:gap-gutter-lg">
+
+      <!-- Top App Header with OEM App Icon -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNqjUeW1ODmNnstT5p_pYT-nvOWRulw4UChV_CWa1Qyzn8BjfTzYwzsDsqeF3iWXqvqFtGO-DsK63LW81C1CgbXYbnTN9B9PC7oiqNpIuHJd5MgSI1Rs99wh5eP9f6OUXI37XOD_mRMzdRu9vReAFtKcq24egpR4fN0KRG7uncvjtoQ-exrRzzQlGpaRESAfqsU8NgP5IvdDGFWNnXg87IItOW4mX3LA4CRqg9G9CXUjM9VrTwt50nWMvRFxs" alt="AgeMaster app icon" class="w-10 h-10 rounded-lg object-cover border border-light-outline-variant dark:border-dark-outline-variant shadow-sm shrink-0">
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight" data-design-text-token="title-md">Tools</h1>
+            <p class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Advanced Calculators &amp; Utilities</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Searchbar -->
+      <section aria-label="Search tools">
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="w-full flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors duration-state-change">
+          <button type="submit" aria-label="Search tools" class="text-light-primary dark:text-dark-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </button>
+          <input id="tool-search" type="search" aria-label="Search tools" placeholder="Search tools..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+        </form>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md md:gap-gutter-lg items-stretch">
+      <!-- Group 1: Date & Duration -->
+      <section aria-label="Date and duration calculators" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-1 h-4 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+          <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Date &amp; Duration</h2>
+        </div>
+        <!-- COMPONENT: list-interactive -->
+        <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex-1 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-xl border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+          <li data-tool-item>
+            <a href="#date-difference" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">balance</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Date Difference</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Exact years, months, weeks, and days between dates</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+          <li data-tool-item>
+            <a href="#add-subtract" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">update</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Add / Subtract Date</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Offset any date by days, weeks, months, or years</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+          <li data-tool-item>
+            <a href="#working-days" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">work_outline</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Working Days Calculator</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Count business days excluding weekends and holidays</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Group 2: Comparison & Eligibility -->
+      <section aria-label="Comparison and eligibility" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-1 h-4 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+          <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Comparison &amp; Eligibility</h2>
+        </div>
+        <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex-1 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-xl border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+          <li data-tool-item>
+            <a href="#age-comparison" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">group</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Advanced Age Comparison</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Compare two people&#39;s ages and exact gap</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+          <li data-tool-item>
+            <a href="#official-eligibility" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">verified</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Official Age Eligibility</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Check requirements for education, jobs, or exams</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Group 3: Milestones & Cosmic -->
+      <section aria-label="Milestones and cosmic calculators" class="md:col-span-2 flex flex-col gap-gutter-sm pb-gutter-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-1 h-4 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+          <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Milestones &amp; Cosmic</h2>
+        </div>
+        <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-xl border border-light-outline-variant dark:border-dark-outline-variant divide-y md:divide-y-0 md:grid md:grid-cols-2 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+          <li data-tool-item>
+            <a href="#personal-milestones" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">emoji_events</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Personal Milestones</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Upcoming 10,000th day, billion seconds, and decades</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+          <li data-tool-item>
+            <a href="#planetary-age" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">public</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Planetary Age Calculator</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Your age on Mercury, Venus, Mars, and beyond</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      </div>
+
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-3 inset-x-0 z-30 px-1 sm:px-2.5 md:px-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-3xl mx-auto grid grid-cols-4 h-16 px-gutter-sm items-center bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant">
+        <a href="#home" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          <span class="w-8 h-0.5 rounded-full mt-0.5" aria-hidden="true"></span>
+        </a>
+        <a href="#tools" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tools</span>
+          <span class="w-8 h-0.5 rounded-full bg-light-primary dark:bg-dark-primary mt-0.5" aria-hidden="true"></span>
+        </a>
+        <a href="#people" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">People</span>
+          <span class="w-8 h-0.5 rounded-full mt-0.5" aria-hidden="true"></span>
+        </a>
+        <a href="#settings" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+          <span class="w-8 h-0.5 rounded-full mt-0.5" aria-hidden="true"></span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const input = document.getElementById('tool-search');
+    const items = document.querySelectorAll('[data-tool-item]');
+    if (input) {
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        items.forEach((li) => {
+          li.hidden = q.length > 0 && !li.textContent.toLowerCase().includes(q);
+        });
+      });
+    }
+  </script>
+
+
+</body></html>

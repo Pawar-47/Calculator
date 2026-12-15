@@ -10,11 +10,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /** The accents Settings offers, in the order the picker shows them. */
-val ACCENT_THEMES = listOf("Indigo", "Emerald", "Sunset")
+val ACCENT_THEMES = listOf("Cobalt", "Indigo", "Emerald", "Sunset")
 
 /**
- * Colours only the design system names: the faint tint behind icon wells and the pill behind the
- * active bottom tab. Material's scheme has no token for either.
+ * Colours only the design system names: the faint tint behind icon wells, the avatar and count
+ * pills, and the pastel families the cards use. Material's scheme has no token for them.
  */
 data class AgeMasterPalette(
     val primaryTint: Color,
@@ -58,7 +58,7 @@ val LocalAgeMasterPalette = staticCompositionLocalOf {
     )
 }
 
-private fun indigoLight() = lightColorScheme(
+private fun cobaltLight() = lightColorScheme(
     primary = LightPrimary,
     onPrimary = LightOnPrimary,
     primaryContainer = LightPrimaryContainer,
@@ -90,22 +90,7 @@ private fun indigoLight() = lightColorScheme(
     outlineVariant = LightOutlineVariant,
 )
 
-private fun emeraldLight() = indigoLight().copy(
-    primary = EmeraldLightPrimary,
-    primaryContainer = EmeraldLightPrimaryContainer,
-    onPrimaryContainer = EmeraldLightOnPrimaryContainer,
-)
-
-private fun sunsetLight() = indigoLight().copy(
-    primary = SunsetLightPrimary,
-    primaryContainer = SunsetLightPrimaryContainer,
-    onPrimaryContainer = SunsetLightOnPrimaryContainer,
-    secondary = SunsetLightSecondary,
-    secondaryContainer = SunsetLightSecondaryContainer,
-    onSecondaryContainer = SunsetLightOnSecondaryContainer,
-)
-
-private fun indigoDark() = darkColorScheme(
+private fun cobaltDark() = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,
@@ -137,27 +122,50 @@ private fun indigoDark() = darkColorScheme(
     outlineVariant = DarkOutlineVariant,
 )
 
-private fun emeraldDark() = indigoDark().copy(
+private fun indigoLight() = cobaltLight().copy(
+    primary = IndigoLightPrimary,
+    primaryContainer = IndigoLightPrimaryContainer,
+    onPrimaryContainer = IndigoLightOnPrimaryContainer,
+)
+
+private fun indigoDark() = cobaltDark().copy(
+    primary = IndigoDarkPrimary,
+    onPrimary = IndigoDarkOnPrimary,
+    primaryContainer = IndigoDarkPrimaryContainer,
+    onPrimaryContainer = IndigoDarkOnPrimaryContainer,
+)
+
+private fun emeraldLight() = cobaltLight().copy(
+    primary = EmeraldLightPrimary,
+    primaryContainer = EmeraldLightPrimaryContainer,
+    onPrimaryContainer = EmeraldLightOnPrimaryContainer,
+)
+
+private fun emeraldDark() = cobaltDark().copy(
     primary = EmeraldDarkPrimary,
     onPrimary = EmeraldDarkOnPrimary,
     primaryContainer = EmeraldDarkPrimaryContainer,
     onPrimaryContainer = EmeraldDarkOnPrimaryContainer,
 )
 
-private fun sunsetDark() = indigoDark().copy(
+private fun sunsetLight() = cobaltLight().copy(
+    primary = SunsetLightPrimary,
+    primaryContainer = SunsetLightPrimaryContainer,
+    onPrimaryContainer = SunsetLightOnPrimaryContainer,
+)
+
+private fun sunsetDark() = cobaltDark().copy(
     primary = SunsetDarkPrimary,
     onPrimary = SunsetDarkOnPrimary,
     primaryContainer = SunsetDarkPrimaryContainer,
     onPrimaryContainer = SunsetDarkOnPrimaryContainer,
-    secondary = SunsetDarkSecondary,
-    secondaryContainer = SunsetDarkSecondaryContainer,
-    onSecondaryContainer = SunsetDarkOnSecondaryContainer,
 )
 
 private fun schemeFor(darkTheme: Boolean, accentTheme: String): ColorScheme = when (accentTheme) {
+    "Indigo" -> if (darkTheme) indigoDark() else indigoLight()
     "Emerald" -> if (darkTheme) emeraldDark() else emeraldLight()
     "Sunset" -> if (darkTheme) sunsetDark() else sunsetLight()
-    else -> if (darkTheme) indigoDark() else indigoLight()
+    else -> if (darkTheme) cobaltDark() else cobaltLight()
 }
 
 private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalette(
@@ -187,7 +195,7 @@ private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalet
 @Composable
 fun AgeMasterTheme(
     darkTheme: Boolean = false,
-    accentTheme: String = "Indigo",
+    accentTheme: String = "Cobalt",
     content: @Composable () -> Unit,
 ) {
     val scheme = schemeFor(darkTheme, accentTheme)

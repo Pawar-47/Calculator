@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.ACCENT_THEMES
 import com.example.ui.theme.Caption
+import com.example.ui.theme.CobaltSwatch
 import com.example.ui.theme.EmeraldSwatch
 import com.example.ui.theme.IndigoSwatch
 import com.example.ui.theme.LocalAgeMasterPalette
@@ -515,15 +517,16 @@ fun AccentPicker(
 }
 
 private fun swatchOf(accent: String): Color = when (accent) {
+    "Indigo" -> IndigoSwatch
     "Emerald" -> EmeraldSwatch
     "Sunset" -> SunsetSwatch
-    else -> IndigoSwatch
+    else -> CobaltSwatch
 }
 
 /** One tab of the bottom bar. */
 data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
-/** The bottom tab bar: white, hairline rule on top, the active tab on a tinted pill. */
+/** The bottom tab bar: a floating white bar, the active tab in the accent with a short rule. */
 @Composable
 fun AgeMasterBottomBar(
     tabs: List<BottomTab>,
@@ -532,30 +535,23 @@ fun AgeMasterBottomBar(
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 12.dp,
-                shape = RectangleShape,
-                clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.06f),
-                spotColor = scheme.primary.copy(alpha = 0.06f),
-            )
-            .background(scheme.surfaceContainerLowest),
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 10.dp)
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.hairline),
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(64.dp)
-                .padding(horizontal = 8.dp),
+                .widthIn(max = 384.dp)
+                .height(60.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(scheme.surfaceContainerLowest)
+                .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
@@ -568,26 +564,26 @@ fun AgeMasterBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .height(28.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) palette.primaryTint else Color.Transparent)
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) palette.onIconWell else scheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
+                        modifier = Modifier.size(21.dp),
+                    )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = tab.label,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Box(
+                        Modifier
+                            .size(width = 20.dp, height = 2.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) scheme.primary else Color.Transparent,
+                            ),
                     )
                 }
             }
@@ -767,19 +763,18 @@ fun HeroSurfaceCard(
     )
 }
 
-/** "Lifetime Statistics" over its grid: the icon and title, with an action on the right. */
+/** A section's heading: a short primary bar, the title, and any pill or action on the right. */
 @Composable
 fun SectionHeading(
-    icon: ImageVector,
     title: String,
     modifier: Modifier = Modifier,
-    color: Color? = null,
+    pillText: String? = null,
     actionText: String? = null,
     actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val headingColor = color ?: LocalAgeMasterPalette.current.onHeroSurface
+    val palette = LocalAgeMasterPalette.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -787,41 +782,53 @@ fun SectionHeading(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = headingColor,
-                modifier = Modifier.size(16.dp),
+            Box(
+                Modifier
+                    .size(width = 3.dp, height = 16.dp)
+                    .clip(CircleShape)
+                    .background(scheme.primary),
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                color = headingColor,
+                color = scheme.onSurface,
             )
         }
-        if (actionText != null && onAction != null) {
-            Row(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onAction)
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = actionText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.primary,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            pillText?.let {
+                TagPill(
+                    text = it,
+                    containerColor = palette.primaryTint,
+                    contentColor = scheme.primary,
                 )
-                if (actionIcon != null) {
-                    Icon(
-                        imageVector = actionIcon,
-                        contentDescription = null,
-                        tint = scheme.primary,
-                        modifier = Modifier.size(16.dp),
+            }
+            if (actionText != null && onAction != null) {
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onAction)
+                        .padding(horizontal = 2.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = actionText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.primary,
                     )
+                    if (actionIcon != null) {
+                        Icon(
+                            imageVector = actionIcon,
+                            contentDescription = null,
+                            tint = scheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
             }
         }
