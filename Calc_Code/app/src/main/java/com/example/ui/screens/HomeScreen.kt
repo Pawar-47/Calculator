@@ -785,6 +785,7 @@ private fun UpcomingRow(profile: ProfileEntity, onClick: () -> Unit) {
                     text = profile.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = scheme.onSurface,
+                    modifier = Modifier.weight(1f, fill = false),
                     maxLines = 1,
                 )
                 if (profile.isFavorite) {

@@ -615,6 +615,7 @@ private fun ProfileRow(
                     text = profile.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = scheme.onSurface,
+                    modifier = Modifier.weight(1f, fill = false),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -646,6 +647,8 @@ private fun ProfileRow(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = scheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
