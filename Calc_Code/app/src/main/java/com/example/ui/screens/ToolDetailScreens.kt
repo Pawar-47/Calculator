@@ -66,6 +66,7 @@ import com.example.ui.components.TagPill
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
+import com.example.ui.theme.MonoSm
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -526,7 +527,7 @@ private fun MilestonesView(activeDob: Date, onBack: () -> Unit) {
                         )
                         Text(
                             text = dateFormatter.format(milestone.targetDate),
-                            style = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                            style = MonoSm,
                             color = scheme.onSurfaceVariant,
                         )
                     }

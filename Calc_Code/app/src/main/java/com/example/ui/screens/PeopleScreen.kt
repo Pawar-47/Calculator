@@ -88,7 +88,7 @@ import com.example.ui.components.SectionLabel
 import com.example.ui.components.TagPill
 import com.example.ui.components.WellShape
 import com.example.ui.theme.LocalAgeMasterPalette
-import com.example.ui.theme.MonoMd
+import com.example.ui.theme.MonoSm
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -533,9 +533,7 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                                 ) {
                                     Text(
                                         text = day.toString(),
-                                        style = MonoMd.copy(
-                                            fontSize = 12.sp,
-                                            lineHeight = 14.sp,
+                                        style = MonoSm.copy(
                                             color = when {
                                                 isToday -> scheme.onPrimary
                                                 hasBirthday -> scheme.onPrimaryContainer
@@ -629,7 +627,7 @@ private fun ProfileRow(
             }
             Text(
                 text = dateFormatter.format(Date(profile.dateOfBirthMillis)),
-                style = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                style = MonoSm,
                 color = scheme.onSurfaceVariant,
             )
             Text(
@@ -639,6 +637,7 @@ private fun ProfileRow(
                     "${ageResult.years} yrs old • ${days}d to birthday"
                 },
                 style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
                 color = scheme.primary,
             )
         }
@@ -920,7 +919,7 @@ private fun MiniStepper(
         }
         Text(
             text = label,
-            style = MonoMd.copy(color = scheme.onSurface),
+            style = MonoSm.copy(color = scheme.onSurface),
             maxLines = 1,
         )
         Box(

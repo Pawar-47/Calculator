@@ -40,15 +40,18 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.ACCENT_THEMES
+import com.example.ui.theme.Caption
 import com.example.ui.theme.EmeraldSwatch
 import com.example.ui.theme.IndigoSwatch
 import com.example.ui.theme.LocalAgeMasterPalette
+import com.example.ui.theme.Micro
 import com.example.ui.theme.MonoMd
 import com.example.ui.theme.SunsetSwatch
 
@@ -322,11 +325,15 @@ fun TagPill(
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
         color = contentColor,
         modifier = modifier
+            .height(24.dp)
             .clip(CircleShape)
             .background(containerColor)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -827,10 +834,11 @@ fun CompactStatCard(
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier
+            .height(64.dp)
             .clip(CardShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -845,7 +853,7 @@ fun CompactStatCard(
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = Micro,
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -853,6 +861,7 @@ fun CompactStatCard(
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
                 color = scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -874,13 +883,14 @@ fun PastelToolTile(
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
+            .height(78.dp)
             .clip(CardShape)
             .background(background)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 6.dp),
+            .padding(horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
@@ -890,7 +900,7 @@ fun PastelToolTile(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
+            style = Caption,
             color = scheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,

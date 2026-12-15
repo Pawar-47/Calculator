@@ -161,3 +161,28 @@ val Typography = Typography(
         letterSpacing = 0.4.sp,
     ),
 )
+
+
+/** Dates and counters where the space is tight: the same mono, one step smaller. */
+val MonoSm = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp)
+
+/**
+ * The compact pair for small spaces. Instrument Sans keeps its shape at these sizes where Sora
+ * closes up, and a line height of about 1.3 leaves no slack, so a pill or a tile is the same
+ * height whatever the string is.
+ */
+val Caption = TextStyle(
+    fontFamily = InstrumentSans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 0.2.sp,
+)
+
+val Micro = TextStyle(
+    fontFamily = InstrumentSans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 10.sp,
+    lineHeight = 13.sp,
+    letterSpacing = 0.3.sp,
+)

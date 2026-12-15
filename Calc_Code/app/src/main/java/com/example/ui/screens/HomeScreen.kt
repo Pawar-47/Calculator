@@ -76,8 +76,10 @@ import com.example.ui.components.PastelToolTile
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.TagPill
+import com.example.ui.theme.Caption
 import com.example.ui.theme.LocalAgeMasterPalette
-import com.example.ui.theme.MonoBold
+import com.example.ui.theme.Micro
+import com.example.ui.theme.MonoSm
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -129,7 +131,7 @@ fun HomeScreen(
             top = 12.dp,
             bottom = 6.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Header: the app mark, the name, and the two round actions.
         item {
@@ -215,7 +217,7 @@ fun HomeScreen(
                     )
                     Box(
                         Modifier
-                            .size(width = 1.dp, height = 54.dp)
+                            .size(width = 1.dp, height = 44.dp)
                             .background(palette.hairline),
                     )
                     DateHalf(
@@ -512,8 +514,9 @@ private fun DateHalf(
 
     Row(
         modifier = modifier
+            .height(60.dp)
             .clickable(role = Role.Button) { pickerOpen = true }
-            .padding(start = 12.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 12.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -544,7 +547,7 @@ private fun DateHalf(
             )
             Text(
                 text = value,
-                style = MonoBold.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                style = MonoSm,
                 color = scheme.onSurface,
                 maxLines = 1,
                 softWrap = false,
@@ -575,10 +578,11 @@ private fun HeroPill(
     val palette = LocalAgeMasterPalette.current
     Row(
         modifier = Modifier
+            .height(24.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, palette.hairline, CircleShape)
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -587,13 +591,16 @@ private fun HeroPill(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(14.dp),
             )
         }
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
             color = palette.onHeroSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -653,13 +660,14 @@ private fun HeroFact(
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = Micro,
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
                 color = palette.onHeroSurface,
                 maxLines = 1,
             )
@@ -700,13 +708,13 @@ private fun AboutYouFact(
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
+            style = Micro,
             color = scheme.onSurfaceVariant,
             maxLines = 1,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
+            style = Caption,
             color = palette.onHeroSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
