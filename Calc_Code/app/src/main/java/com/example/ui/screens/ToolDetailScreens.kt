@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.engine.AgeCalculatorEngine
@@ -177,6 +179,9 @@ private fun ResultCard(
     rows: List<Pair<String, String>> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
+    // The panel sits on primaryContainer, so every word on it takes onPrimaryContainer. Using
+    // onPrimary here was the dark-mode bug: onPrimary is the colour that goes on the accent
+    // itself (near-black in the dark scheme), so the values sank into the panel.
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,16 +193,16 @@ private fun ResultCard(
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = scheme.onPrimaryContainer,
+            color = scheme.onPrimaryContainer.copy(alpha = 0.85f),
             letterSpacing = 1.2.sp,
         )
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
-            color = scheme.onPrimary,
+            color = scheme.onPrimaryContainer,
         )
         if (rows.isNotEmpty()) {
-            HorizontalDivider(color = scheme.onPrimaryContainer.copy(alpha = 0.15f))
+            HorizontalDivider(color = scheme.onPrimaryContainer.copy(alpha = 0.25f))
             rows.forEach { (key, readout) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -207,12 +212,16 @@ private fun ResultCard(
                     Text(
                         text = key,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onPrimaryContainer,
+                        color = scheme.onPrimaryContainer.copy(alpha = 0.85f),
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = readout,
                         style = MonoMd,
-                        color = scheme.onPrimary,
+                        color = scheme.onPrimaryContainer,
+                        textAlign = TextAlign.End,
                     )
                 }
             }

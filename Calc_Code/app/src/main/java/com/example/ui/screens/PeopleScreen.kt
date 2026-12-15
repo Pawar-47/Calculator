@@ -16,13 +16,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cake
@@ -123,6 +126,8 @@ fun PeopleScreen(
     onAddProfiles: (List<ProfileEntity>) -> Unit,
     onDeleteProfile: (ProfileEntity) -> Unit,
     onSelectProfile: (ProfileEntity) -> Unit,
+    defaultReminderHour: Int = 9,
+    defaultReminderMinute: Int = 0,
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
@@ -305,6 +310,8 @@ fun PeopleScreen(
     if (addDialogOpen) {
         ProfileDialog(
             initial = null,
+            defaultHour = defaultReminderHour,
+            defaultMinute = defaultReminderMinute,
             onDismiss = { addDialogOpen = false },
             onSave = { profile ->
                 onAddProfile(profile)
@@ -679,18 +686,25 @@ private fun ProfileDialog(
     initial: ProfileEntity?,
     onDismiss: () -> Unit,
     onSave: (ProfileEntity) -> Unit,
+    defaultHour: Int = 9,
+    defaultMinute: Int = 0,
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    var name by remember { mutableStateOf(initial?.name ?: "") }
-    var relation by remember { mutableStateOf(initial?.relation ?: "Family") }
-    var birthDate by remember {
+    // Keyed on the profile being edited, so reopening a different person never shows the last
+    // one's fields.
+    var name by remember(initial) { mutableStateOf(initial?.name ?: "") }
+    var relation by remember(initial) { mutableStateOf(initial?.relation ?: "Family") }
+    var birthDate by remember(initial) {
         mutableStateOf(initial?.let { Date(it.dateOfBirthMillis) } ?: Date())
     }
-    var reminderEnabled by remember { mutableStateOf(initial?.reminderEnabled ?: true) }
-    var reminderHour by remember { mutableIntStateOf(initial?.reminderHour ?: 9) }
-    var reminderMinute by remember { mutableIntStateOf(initial?.reminderMinute ?: 0) }
-    var leadDays by remember { mutableIntStateOf(initial?.reminderLeadDays ?: 0) }
+    var reminderEnabled by remember(initial) { mutableStateOf(initial?.reminderEnabled ?: true) }
+    var reminderHour by remember(initial) { mutableIntStateOf(initial?.reminderHour ?: defaultHour) }
+    var reminderMinute by remember(initial) {
+        mutableIntStateOf(initial?.reminderMinute ?: defaultMinute)
+    }
+    var leadDays by remember(initial) { mutableIntStateOf(initial?.reminderLeadDays ?: 0) }
+    var showNameError by remember(initial) { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -708,7 +722,8 @@ private fun ProfileDialog(
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(scheme.surface)
                     .navigationBarsPadding()
-                    .padding(20.dp),
+                    .imePadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
@@ -739,11 +754,25 @@ private fun ProfileDialog(
                     )
                 }
 
+                // The fields scroll between the header and the action row, so a short screen or
+                // an open keyboard can never push the Save button out of reach.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+
                 FormField(
                     label = "Name",
                     value = name,
                     placeholder = "e.g. Aai",
-                    onValueChange = { name = it },
+                    isError = showNameError && name.isBlank(),
+                    onValueChange = {
+                        name = it
+                        if (showNameError && it.isNotBlank()) showNameError = false
+                    },
                 )
 
                 InsetCard {
@@ -818,29 +847,52 @@ private fun ProfileDialog(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSurfaceVariant,
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                LEAD_DAY_CHOICES.forEach { choice ->
-                                    val selected = leadDays == choice
-                                    Text(
-                                        text = when (choice) {
-                                            0 -> "On the day"
-                                            1 -> "1 day before"
-                                            else -> "$choice days before"
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (selected) scheme.primary else scheme.surfaceContainerLow,
-                                            )
-                                            .clickable(role = Role.RadioButton) { leadDays = choice }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                                    )
+                            // Two rows of two equal chips. A single row could not hold four
+                            // labels: the last one was clipped at the card's edge.
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LEAD_DAY_CHOICES.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        pair.forEach { choice ->
+                                            val selected = leadDays == choice
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(36.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (selected) {
+                                                            scheme.primary
+                                                        } else {
+                                                            scheme.surfaceContainerLow
+                                                        },
+                                                    )
+                                                    .clickable(role = Role.RadioButton) { leadDays = choice },
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Text(
+                                                    text = leadDayLabel(choice),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (selected) {
+                                                        scheme.onPrimary
+                                                    } else {
+                                                        scheme.onSurfaceVariant
+                                                    },
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                }
+
                 }
 
                 Row(
@@ -861,7 +913,9 @@ private fun ProfileDialog(
                         text = if (initial == null) "Save profile" else "Save changes",
                         icon = if (initial == null) Icons.Default.PersonAdd else Icons.Default.Edit,
                     ) {
-                        if (name.isNotBlank()) {
+                        if (name.isBlank()) {
+                            showNameError = true
+                        } else {
                             onSave(
                                 ProfileEntity(
                                     id = initial?.id ?: 0L,
@@ -990,6 +1044,13 @@ private fun BirthdayToolsDialog(
                     )
                 }
 
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                 SectionLabel(text = "Bring them in")
                 InsetCard {
                     InsetRow(
@@ -1063,6 +1124,7 @@ private fun BirthdayToolsDialog(
                         onClick = onExportIcs,
                     )
                 }
+                }
             }
         }
     }
@@ -1074,13 +1136,14 @@ private fun FormField(
     value: String,
     placeholder: String,
     onValueChange: (String) -> Unit,
+    isError: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
+            color = if (isError) scheme.error else scheme.onSurfaceVariant,
         )
         Box(
             modifier = Modifier
@@ -1088,6 +1151,13 @@ private fun FormField(
                 .height(48.dp)
                 .clip(WellShape)
                 .background(scheme.surfaceContainerLow)
+                .then(
+                    if (isError) {
+                        Modifier.border(1.dp, scheme.error, WellShape)
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -1107,5 +1177,19 @@ private fun FormField(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (isError) {
+            Text(
+                text = "Enter a name to save this profile",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error,
+            )
+        }
     }
+}
+
+/** The lead-time label of a reminder choice: on the day, or so many days before. */
+private fun leadDayLabel(days: Int): String = when (days) {
+    0 -> "On the day"
+    1 -> "1 day before"
+    else -> "$days days before"
 }

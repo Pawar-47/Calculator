@@ -154,6 +154,8 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                                 }
                             }
                         },
+                        defaultReminderHour = reminderHour,
+                        defaultReminderMinute = reminderMinute,
                     )
                 }
                 composable(ROUTE_SETTINGS) {
