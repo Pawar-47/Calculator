@@ -56,6 +56,7 @@ import com.example.ui.components.AgeMasterSwitch
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
+import com.example.ui.components.onColorFor
 import com.example.ui.components.HeroShape
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
@@ -179,9 +180,9 @@ private fun ResultCard(
     rows: List<Pair<String, String>> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
-    // The panel sits on primaryContainer, so every word on it takes onPrimaryContainer. Using
-    // onPrimary here was the dark-mode bug: onPrimary is the colour that goes on the accent
-    // itself (near-black in the dark scheme), so the values sank into the panel.
+    // Every word on a filled panel takes the colour that measures as readable on it, so the panel
+    // holds up in light, dark and every accent rather than assuming one pair.
+    val contentColor = onColorFor(scheme.primaryContainer, scheme)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -193,16 +194,16 @@ private fun ResultCard(
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = scheme.onPrimaryContainer.copy(alpha = 0.85f),
+            color = contentColor.copy(alpha = 0.85f),
             letterSpacing = 1.2.sp,
         )
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
-            color = scheme.onPrimaryContainer,
+            color = contentColor,
         )
         if (rows.isNotEmpty()) {
-            HorizontalDivider(color = scheme.onPrimaryContainer.copy(alpha = 0.25f))
+            HorizontalDivider(color = contentColor.copy(alpha = 0.3f))
             rows.forEach { (key, readout) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -212,7 +213,7 @@ private fun ResultCard(
                     Text(
                         text = key,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onPrimaryContainer.copy(alpha = 0.85f),
+                        color = contentColor.copy(alpha = 0.85f),
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -220,7 +221,7 @@ private fun ResultCard(
                     Text(
                         text = readout,
                         style = MonoMd,
-                        color = scheme.onPrimaryContainer,
+                        color = contentColor,
                         textAlign = TextAlign.End,
                     )
                 }

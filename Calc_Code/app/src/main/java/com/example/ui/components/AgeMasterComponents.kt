@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -325,19 +326,25 @@ fun TagPill(
     contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        color = contentColor,
+    // A fixed-height Text kept the text at the top, so the pill reads off-centre. A Box of that
+    // height centres it, and the horizontal padding is all the room the pill needs.
+    Box(
         modifier = modifier
             .height(24.dp)
             .clip(CircleShape)
             .background(containerColor)
             .padding(horizontal = 10.dp),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /** The design system's custom switch: a 48×28 pill with a 24dp thumb. */
@@ -930,15 +937,53 @@ fun PillButton(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = scheme.onSurfaceVariant,
+    Box(
         modifier = modifier
+            .height(28.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    )
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+
+private fun luminanceOf(color: Color): Double {
+    fun linear(value: Float): Double {
+        val channel = value.toDouble()
+        return if (channel <= 0.03928) {
+            channel / 12.92
+        } else {
+            Math.pow((channel + 0.055) / 1.055, 2.4)
+        }
+    }
+    return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+}
+
+/**
+ * Whichever of the scheme's text colours reads best on [background]. Picking one fixed pair
+ * assumes a single scheme; this measures the contrast, so a filled panel never comes out with
+ * its text sinking into it, in any accent or appearance.
+ */
+fun onColorFor(background: Color, scheme: ColorScheme): Color {
+    fun contrast(color: Color): Double {
+        val backgroundLum = luminanceOf(background)
+        val colorLum = luminanceOf(color)
+        return (maxOf(backgroundLum, colorLum) + 0.05) / (minOf(backgroundLum, colorLum) + 0.05)
+    }
+    return listOf(
+        scheme.onPrimaryContainer,
+        scheme.onSurface,
+        scheme.onPrimary,
+    ).maxBy { contrast(it) }
 }

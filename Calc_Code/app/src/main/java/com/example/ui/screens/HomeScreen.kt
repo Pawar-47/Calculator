@@ -608,11 +608,11 @@ private fun PersonalProfile(facts: AgeResult, ageResult: AgeResult) {
                                 .background(palette.primaryTint),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = scheme.primary,
-                                modifier = Modifier.size(20.dp),
+                            Text(
+                                text = zodiacGlyph(facts.zodiacSign),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.primary,
                             )
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -648,8 +648,8 @@ private fun PersonalProfile(facts: AgeResult, ageResult: AgeResult) {
                             modifier = Modifier.weight(1f),
                         )
                         VerticalRule(palette.hairline, 40.dp)
-                        ProfileFact(
-                            icon = Icons.Default.Pets,
+                        ProfileFactGlyph(
+                            glyph = chineseAnimal(facts.chineseZodiac),
                             label = "Chinese Zodiac",
                             value = facts.chineseZodiac,
                             modifier = Modifier.weight(1f),
@@ -880,3 +880,75 @@ private fun QuickTool(
 }
 
 
+
+
+/** A fact whose mark is a glyph rather than an icon. */
+@Composable
+private fun ProfileFactGlyph(
+    glyph: String,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = glyph,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.width(18.dp),
+            textAlign = TextAlign.Center,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The sign's own symbol, as the zodiac draws it. */
+private fun zodiacGlyph(sign: String): String = when (sign) {
+    "Aries" -> "♈"
+    "Taurus" -> "♉"
+    "Gemini" -> "♊"
+    "Cancer" -> "♋"
+    "Leo" -> "♌"
+    "Virgo" -> "♍"
+    "Libra" -> "♎"
+    "Scorpio" -> "♏"
+    "Sagittarius" -> "♐"
+    "Capricorn" -> "♑"
+    "Aquarius" -> "♒"
+    else -> "♓"
+}
+
+/** The animal the Chinese zodiac names, as its own mark. */
+private fun chineseAnimal(animal: String): String = when (animal) {
+    "Rat" -> "🐀"
+    "Ox" -> "🐂"
+    "Tiger" -> "🐅"
+    "Rabbit" -> "🐇"
+    "Dragon" -> "🐉"
+    "Snake" -> "🐍"
+    "Horse" -> "🐎"
+    "Goat" -> "🐐"
+    "Monkey" -> "🐒"
+    "Rooster" -> "🐓"
+    "Dog" -> "🐕"
+    else -> "🐖"
+}
