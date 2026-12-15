@@ -6,40 +6,110 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Everything stays inside the 66dp safe zone, so androids, squircles and circles all frame it. -->
+    <!-- Everything stays inside the central 72% safe area (15..93), centred on 54. -->
 
-    <!-- The age ring: a quiet white track. -->
+    <!-- The calendar page, standing slightly behind the hourglass. -->
+    <path
+        android:fillColor="#F6F3FC"
+        android:pathData="M48,30h28a8,8 0 0 1 8,8v30a8,8 0 0 1 -8,8h-28a8,8 0 0 1 -8,-8v-30a8,8 0 0 1 8,-8z"
+        android:strokeColor="#B9A7EA"
+        android:strokeWidth="1.2" />
+
+    <!-- Its lavender header band. -->
+    <path
+        android:fillColor="#B9A7EA"
+        android:pathData="M40,42v-4a8,8 0 0 1 8,-8h28a8,8 0 0 1 8,8v4z" />
+
+    <!-- Three binder rings along the top. -->
+    <path
+        android:fillColor="#49328F"
+        android:pathData="M47,24a2,2 0 0 1 4,0v9h-4z" />
+    <path
+        android:fillColor="#49328F"
+        android:pathData="M59,24a2,2 0 0 1 4,0v9h-4z" />
+    <path
+        android:fillColor="#49328F"
+        android:pathData="M71,24a2,2 0 0 1 4,0v9h-4z" />
+
+    <!-- Its dates: pale lavender squares, the last one checked. -->
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M46,46h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M58,46h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M70,46h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M46,57h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M46,68h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M58,68h8v7h-8z" />
+    <path
+        android:fillColor="#EAE5F8"
+        android:pathData="M70,68h8v7h-8z" />
+
+    <!-- The one date that matters, in purple, ticked in white. -->
+    <path
+        android:fillColor="#7150C8"
+        android:pathData="M58,57h8v7h-8z" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,28a26,26 0 1,1 -0.01,0z"
-        android:strokeColor="#66FFFFFF"
-        android:strokeWidth="5" />
-
-    <!-- The year elapsed on it, in the design's amber accent. -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,28A26,26 0 0,1 79.4,58.7"
-        android:strokeColor="#FCD34D"
+        android:pathData="M59.6,60.4l1.7,1.7l3.3,-3.4"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="5" />
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
 
-    <!-- The hourglass: caps, two bowls, and the sand. -->
+    <!-- A soft, natural shadow where the hourglass meets the surface. -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M43,36h22v3h-22z" />
+        android:fillColor="#142510C8"
+        android:pathData="M22,82a32,3.4 0 1 0 64,0a32,3.4 0 1 0 -64,0z" />
+
+    <!-- The hourglass, in front: two glass bulbs in lavender, gold sand inside. -->
+    <path android:pathData="M27,39h26l-8,16l-3,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#A38CDF"
+                android:endX="54"
+                android:endY="55"
+                android:startColor="#D8CDF3"
+                android:startX="54"
+                android:startY="39"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M27,74h26l-8,-16l-3,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#D8CDF3"
+                android:endX="54"
+                android:endY="74"
+                android:startColor="#A38CDF"
+                android:startX="54"
+                android:startY="58"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- The sand. -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44,41h20l-9,12q-1,2 -2,0z" />
+        android:fillColor="#F4C85A"
+        android:pathData="M34,45h13l-5,5l-3,0z" />
     <path
-        android:fillColor="#FCD34D"
-        android:pathData="M48,45h12l-5.5,8q-0.5,1 -1,0z" />
+        android:fillColor="#F4C85A"
+        android:pathData="M34,68h13l-5,-5l-3,0z" />
+
+    <!-- The caps, in dark purple, with a hint of gold under the top one. -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44,67h20l-9,-12q-1,-2 -2,0z" />
+        android:fillColor="#49328F"
+        android:pathData="M26,34h28a2.6,2.6 0 0 1 0,5.2h-28a2.6,2.6 0 0 1 0,-5.2z" />
     <path
-        android:fillColor="#FCD34D"
-        android:pathData="M47,65h14q-7,-10 -14,0z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M43,69h22v3h-22z" />
+        android:fillColor="#49328F"
+        android:pathData="M26,73.8h28a2.6,2.6 0 0 1 0,5.2h-28a2.6,2.6 0 0 1 0,-5.2z" />
 </vector>
