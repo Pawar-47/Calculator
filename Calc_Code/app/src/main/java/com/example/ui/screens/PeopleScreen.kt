@@ -87,6 +87,7 @@ import com.example.ui.components.PillButton
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.SearchField
 import com.example.ui.components.SectionGap
+import com.example.ui.components.SectionHeading
 import com.example.ui.components.SectionLabel
 import com.example.ui.components.TagPill
 import com.example.ui.components.WellShape
@@ -268,6 +269,13 @@ fun PeopleScreen(
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(SectionGap),
             ) {
+                item {
+                    SectionHeading(
+                        title = "Upcoming Birthdays",
+                        pillText = "${profiles.size} Saved",
+                    )
+                }
+
                 item {
                     BirthdayCalendarCard(
                         dates = profiles.map { Date(it.dateOfBirthMillis) },

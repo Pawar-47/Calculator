@@ -58,6 +58,7 @@ import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
+import com.example.ui.components.SectionHeading
 import com.example.ui.components.SectionLabel
 import com.example.ui.components.TagPill
 import com.example.ui.theme.LocalAgeMasterPalette
@@ -119,7 +120,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionLabel(text = "Appearance")
+            SectionHeading(title = "Appearance")
         }
 
         item {
@@ -296,7 +297,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionLabel(text = "Preferences & Formatting")
+            SectionHeading(title = "Preferences & Formatting")
         }
 
         item {
@@ -320,7 +321,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionLabel(text = "About AgeMaster")
+            SectionHeading(title = "About AgeMaster")
         }
 
         item {
