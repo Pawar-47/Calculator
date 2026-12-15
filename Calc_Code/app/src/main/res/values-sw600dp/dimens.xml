@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- sw600dp: tablets in portrait, 600-839dp wide. -->
+    <dimen name="page_margin">24dp</dimen>
+    <dimen name="card_padding_h">16dp</dimen>
+    <dimen name="card_padding_v">12dp</dimen>
+    <dimen name="grid_gap">12dp</dimen>
+    <dimen name="pill_padding_h">12dp</dimen>
+    <dimen name="date_card_height">52dp</dimen>
+    <dimen name="bottom_bar_height">64dp</dimen>
+    <dimen name="content_max_width">1024dp</dimen>
+</resources>

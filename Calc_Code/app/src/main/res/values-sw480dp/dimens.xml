@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- sw480dp: large phones, 480-599dp wide. -->
+    <dimen name="page_margin">24dp</dimen>
+    <dimen name="card_padding_h">14dp</dimen>
+    <dimen name="card_padding_v">10dp</dimen>
+    <dimen name="grid_gap">10dp</dimen>
+    <dimen name="pill_padding_h">10dp</dimen>
+    <dimen name="date_card_height">50dp</dimen>
+    <dimen name="bottom_bar_height">64dp</dimen>
+    <dimen name="content_max_width">640dp</dimen>
+</resources>

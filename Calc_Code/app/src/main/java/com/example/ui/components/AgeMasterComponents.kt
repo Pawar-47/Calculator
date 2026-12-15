@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,17 +60,21 @@ import com.example.ui.theme.CobaltSwatch
 import com.example.ui.theme.EmeraldSwatch
 import com.example.ui.theme.FigValue
 import com.example.ui.theme.IndigoSwatch
+import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.Micro
 import com.example.ui.theme.MonoMd
 import com.example.ui.theme.SunsetSwatch
 
 /** The design system's page margin, card radii and row padding, in one place. */
-val PageMargin = 20.dp
 val SectionGap = 16.dp
 val CardShape = RoundedCornerShape(16.dp)
 val HeroShape = RoundedCornerShape(24.dp)
 val WellShape = RoundedCornerShape(12.dp)
+
+/** The margin on either side of a screen, which follows the width of the window. */
+val PageMargin: Dp
+    @Composable get() = LocalAgeMasterMetrics.current.pageMargin
 
 /** Screen title, with the subtitle under it and any round actions on the right. */
 @Composable
@@ -331,14 +336,16 @@ fun TagPill(
     contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    // A fixed-height Text kept the text at the top, so the pill reads off-centre. A Box of that
-    // height centres it, and the horizontal padding is all the room the pill needs.
+    val scheme = MaterialTheme.colorScheme
+    val metrics = LocalAgeMasterMetrics.current
+    // heightIn, not height: the pill must be able to grow with the phone's font size, or a
+    // larger system font clips the label. The vertical padding keeps it balanced either way.
     Box(
         modifier = modifier
-            .height(24.dp)
+            .heightIn(min = 24.dp)
             .clip(CircleShape)
             .background(containerColor)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = metrics.pillPaddingH, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -558,12 +565,12 @@ fun AgeMasterBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 384.dp)
-                .height(60.dp)
+                .widthIn(max = 768.dp)
+                .heightIn(min = LocalAgeMasterMetrics.current.bottomBarHeight)
                 .clip(RoundedCornerShape(16.dp))
                 .background(scheme.surfaceContainerLowest)
                 .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
-                .padding(horizontal = 6.dp),
+                .padding(vertical = 4.dp, horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
@@ -873,12 +880,14 @@ fun CompactStatCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val metrics = LocalAgeMasterMetrics.current
     Row(
         modifier = modifier
+            .heightIn(min = 64.dp)
             .clip(HeroShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -920,12 +929,12 @@ fun PastelToolTile(
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
-            .height(78.dp)
+            .heightIn(min = 78.dp)
             .clip(CardShape)
             .background(background)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -953,14 +962,15 @@ fun PillButton(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val metrics = LocalAgeMasterMetrics.current
     Box(
         modifier = modifier
-            .height(28.dp)
+            .heightIn(min = 28.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = metrics.pillPaddingH + 4.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

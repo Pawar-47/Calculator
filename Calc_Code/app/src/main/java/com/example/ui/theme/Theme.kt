@@ -6,8 +6,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** The accents Settings offers, in the order the picker shows them. */
 val ACCENT_THEMES = listOf("Cobalt", "Indigo", "Emerald", "Sunset")
@@ -35,6 +39,45 @@ data class AgeMasterPalette(
     val violetTint: Color,
     val onVioletTint: Color,
 )
+
+/**
+ * The spacing a window gets, from the same breakpoints the platform's window size classes use
+ * (compact width under 600dp, medium 600-839dp, expanded 840dp and wider). The dimens mirror
+ * these in res/values-sw320dp..sw840dp for anything that asks the resource system instead.
+ */
+data class AgeMasterMetrics(
+    val pageMargin: Dp,
+    val cardPaddingH: Dp,
+    val cardPaddingV: Dp,
+    val gridGap: Dp,
+    val pillPaddingH: Dp,
+    val dateCardHeight: Dp,
+    val bottomBarHeight: Dp,
+    val contentMaxWidth: Dp,
+    val wide: Boolean,
+)
+
+val LocalAgeMasterMetrics = staticCompositionLocalOf {
+    AgeMasterMetrics(
+        pageMargin = 20.dp,
+        cardPaddingH = 12.dp,
+        cardPaddingV = 8.dp,
+        gridGap = 8.dp,
+        pillPaddingH = 10.dp,
+        dateCardHeight = 46.dp,
+        bottomBarHeight = 60.dp,
+        contentMaxWidth = 600.dp,
+        wide = false,
+    )
+}
+
+private fun metricsFor(width: Int): AgeMasterMetrics = when {
+    width < 360 -> AgeMasterMetrics(14.dp, 10.dp, 8.dp, 6.dp, 8.dp, 44.dp, 56.dp, 520.dp, wide = false)
+    width < 480 -> AgeMasterMetrics(20.dp, 12.dp, 8.dp, 8.dp, 10.dp, 46.dp, 60.dp, 600.dp, wide = false)
+    width < 600 -> AgeMasterMetrics(24.dp, 14.dp, 10.dp, 10.dp, 10.dp, 50.dp, 64.dp, 640.dp, wide = false)
+    width < 840 -> AgeMasterMetrics(24.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 1024.dp, wide = true)
+    else -> AgeMasterMetrics(32.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 1120.dp, wide = true)
+}
 
 val LocalAgeMasterPalette = staticCompositionLocalOf {
     AgeMasterPalette(
@@ -199,7 +242,12 @@ fun AgeMasterTheme(
     content: @Composable () -> Unit,
 ) {
     val scheme = schemeFor(darkTheme, accentTheme)
-    CompositionLocalProvider(LocalAgeMasterPalette provides paletteFor(scheme, darkTheme)) {
+    val width = LocalConfiguration.current.screenWidthDp
+    val metrics = remember(width) { metricsFor(width) }
+    CompositionLocalProvider(
+        LocalAgeMasterPalette provides paletteFor(scheme, darkTheme),
+        LocalAgeMasterMetrics provides metrics,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = Typography,

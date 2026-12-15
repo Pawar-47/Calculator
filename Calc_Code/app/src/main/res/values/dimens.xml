@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The smallest phones (under 320dp wide): tighter margins, same type. -->
+    <dimen name="page_margin">14dp</dimen>
+    <dimen name="card_padding_h">10dp</dimen>
+    <dimen name="card_padding_v">8dp</dimen>
+    <dimen name="grid_gap">6dp</dimen>
+    <dimen name="pill_padding_h">8dp</dimen>
+    <dimen name="date_card_height">44dp</dimen>
+    <dimen name="bottom_bar_height">56dp</dimen>
+    <dimen name="content_max_width">520dp</dimen>
+</resources>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,6 +75,7 @@ import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.TagPill
 import com.example.ui.components.PrimaryButton
+import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoSm
 
@@ -115,19 +117,25 @@ fun HomeScreen(
     onSelectProfile: (ProfileEntity) -> Unit,
     onOpenTools: () -> Unit,
 ) {
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val metrics = LocalAgeMasterMetrics.current
+    val wide = metrics.wide
     val birthFacts = remember(dob) { AgeCalculatorEngine.calculateAge(dob, dob) }
     val upcoming = remember(profiles) {
         profiles.sortedBy { BirthdayMath.daysUntil(java.util.Date(it.dateOfBirthMillis)) }
     }
 
     if (wide) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = metrics.contentMaxWidth)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = PageMargin)
-                .padding(top = 16.dp, bottom = 24.dp),
+                .padding(horizontal = metrics.pageMargin)
+                .padding(top = metrics.gridGap * 2, bottom = metrics.gridGap * 3),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             HomeHeader(
@@ -165,14 +173,15 @@ fun HomeScreen(
                 }
             }
         }
+        }
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = PageMargin,
-                end = PageMargin,
-                top = 16.dp,
-                bottom = 24.dp,
+                start = metrics.pageMargin,
+                end = metrics.pageMargin,
+                top = metrics.gridGap * 2,
+                bottom = metrics.gridGap * 3,
             ),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
@@ -323,18 +332,19 @@ private fun DateCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
+    val metrics = LocalAgeMasterMetrics.current
     var pickerOpen by remember { mutableStateOf(false) }
     val formatter = remember { java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()) }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .heightIn(min = metrics.dateCardHeight)
             .clip(RoundedCornerShape(24.dp))
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, palette.hairline, RoundedCornerShape(24.dp))
             .clickable(role = Role.Button) { pickerOpen = true }
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV * 0.75f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -843,12 +853,12 @@ private fun QuickTool(
     val palette = LocalAgeMasterPalette.current
     Column(
         modifier = modifier
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 2.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
