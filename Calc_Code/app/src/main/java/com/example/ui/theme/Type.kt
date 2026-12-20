@@ -54,50 +54,50 @@ val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.75).sp,
+        fontSize = 42.sp,
+        lineHeight = 46.sp,
+        letterSpacing = (-1.25).sp,
         fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-1).sp,
+        fontSize = 36.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-1.1).sp,
         fontFeatureSettings = "tnum",
     ),
     displaySmall = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum",
     ),
     // headline-lg — screen titles.
     headlineLarge = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.6).sp,
     ),
     // headline-md — the numbers in stat cards.
     headlineMedium = TextStyle(
         fontFamily = Sora,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.25).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.4).sp,
         fontFeatureSettings = "tnum",
     ),
     headlineSmall = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-        letterSpacing = (-0.2).sp,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.3).sp,
     ),
     // title-md — inset row titles and section headings.
     titleMedium = TextStyle(
@@ -188,11 +188,12 @@ val Micro = TextStyle(
 )
 
 
-/** The design's headline numbers in the cards: Sora semibold at 16px. */
+/** The design's headline numbers in the cards. */
 val FigValue = TextStyle(
     fontFamily = Sora,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 16.sp,
-    lineHeight = 22.sp,
+    fontWeight = FontWeight.Bold,
+    fontSize = 18.sp,
+    lineHeight = 24.sp,
+    letterSpacing = (-0.2).sp,
     fontFeatureSettings = "tnum",
 )

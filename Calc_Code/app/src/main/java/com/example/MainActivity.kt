@@ -4,6 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
@@ -171,6 +175,16 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                     navController = navController,
                     startDestination = ROUTE_HOME,
                     modifier = Modifier.padding(innerPadding),
+                    enterTransition = {
+                        fadeIn(animationSpec = tween(220)) +
+                            slideInHorizontally(animationSpec = tween(220)) { it / 24 }
+                    },
+                    exitTransition = { fadeOut(animationSpec = tween(160)) },
+                    popEnterTransition = {
+                        fadeIn(animationSpec = tween(220)) +
+                            slideInHorizontally(animationSpec = tween(220)) { -it / 24 }
+                    },
+                    popExitTransition = { fadeOut(animationSpec = tween(160)) },
                 ) {
                     composable(ROUTE_HOME) {
                         HomeScreen(

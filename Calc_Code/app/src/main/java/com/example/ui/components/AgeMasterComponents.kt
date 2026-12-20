@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -24,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Remove
@@ -33,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +47,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -190,14 +198,21 @@ fun InsetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 2.dp,
+                elevation = 5.dp,
                 shape = HeroShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.05f),
-                spotColor = scheme.primary.copy(alpha = 0.05f),
+                ambientColor = scheme.primary.copy(alpha = 0.10f),
+                spotColor = scheme.primary.copy(alpha = 0.10f),
             )
             .clip(HeroShape)
-            .background(scheme.surfaceContainerLowest)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.surfaceContainerLowest,
+                        lerp(scheme.surfaceContainerLowest, scheme.primary, 0.05f),
+                    ),
+                ),
+            )
             .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape),
         content = content,
     )
@@ -270,13 +285,28 @@ fun PrimaryButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    // Light accents carry white text, so the gradient runs between the two dark containers;
+    // dark accents carry dark text, so it lightens instead and keeps the contrast.
+    val end = if (scheme.primary.luminance() > 0.5f) {
+        lerp(scheme.primary, Color.White, 0.16f)
+    } else {
+        scheme.primaryContainer
+    }
     Row(
         modifier = modifier
-            .height(48.dp)
+            .height(52.dp)
+            .shadow(
+                elevation = 8.dp,
+                shape = CircleShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.35f),
+                spotColor = scheme.primary.copy(alpha = 0.35f),
+            )
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary)
+            .background(Brush.linearGradient(listOf(scheme.primary, end)))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -284,14 +314,14 @@ fun PrimaryButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = scheme.onPrimary,
                 modifier = Modifier.size(18.dp),
             )
         }
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = scheme.onPrimary,
         )
     }
 }
@@ -359,7 +389,7 @@ fun TagPill(
     }
 }
 
-/** The design system's custom switch: a 48×28 pill with a 24dp thumb. */
+/** The design system's custom switch: a 48×28 pill with a 24dp thumb that springs across. */
 @Composable
 fun AgeMasterSwitch(
     checked: Boolean,
@@ -367,17 +397,29 @@ fun AgeMasterSwitch(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val thumbOffset by animateDpAsState(
+        targetValue = if (checked) 20.dp else 0.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "switchThumb",
+    )
+    val trackColor by animateColorAsState(
+        targetValue = if (checked) scheme.primary else scheme.surfaceContainerHigh,
+        label = "switchTrack",
+    )
     Box(
         modifier = modifier
             .size(48.dp, 28.dp)
             .clip(CircleShape)
-            .background(if (checked) scheme.primary else scheme.surfaceContainerHigh)
+            .background(trackColor)
             .clickable(role = Role.Switch) { onCheckedChange(!checked) }
             .padding(2.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Box(
             Modifier
+                .offset(x = thumbOffset)
                 .size(24.dp)
                 .clip(CircleShape)
                 .background(scheme.surfaceContainerLowest),
@@ -491,7 +533,7 @@ fun StatTile(
     }
 }
 
-/** The accent picker: three pills on a tonal trough, the chosen one lifted onto white. */
+/** The accent picker: four colour cards in two rows, the chosen one ringed and ticked. */
 @Composable
 fun AccentPicker(
     selected: String,
@@ -499,37 +541,59 @@ fun AccentPicker(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerLow)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    val palette = LocalAgeMasterPalette.current
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ACCENT_THEMES.forEach { accent ->
-            val isSelected = accent == selected
+        ACCENT_THEMES.chunked(2).forEach { pair ->
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(CircleShape)
-                    .background(if (isSelected) scheme.surfaceContainerLowest else Color.Transparent)
-                    .clickable(role = Role.RadioButton) { onSelected(accent) }
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Box(
-                    Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(swatchOf(accent)),
-                )
-                Text(
-                    text = accent,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
-                )
+                pair.forEach { accent ->
+                    val isSelected = accent == selected
+                    val ring by animateColorAsState(
+                        targetValue = if (isSelected) swatchOf(accent) else Color.Transparent,
+                        label = "accentRing",
+                    )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(CardShape)
+                            .background(
+                                if (isSelected) palette.primaryTint else scheme.surfaceContainerLow,
+                            )
+                            .border(2.dp, ring, CardShape)
+                            .clickable(role = Role.RadioButton) { onSelected(accent) }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(swatchOf(accent)),
+                        )
+                        Text(
+                            text = accent,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                        )
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Selected",
+                                tint = swatchOf(accent),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -575,6 +639,14 @@ fun AgeMasterBottomBar(
         ) {
             tabs.forEach { tab ->
                 val isSelected = tab.route == currentRoute
+                val itemTint by animateColorAsState(
+                    targetValue = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
+                    label = "tabTint",
+                )
+                val pillColor by animateColorAsState(
+                    targetValue = if (isSelected) palette.primaryTint else Color.Transparent,
+                    label = "tabPill",
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -582,31 +654,33 @@ fun AgeMasterBottomBar(
                         // Scaffold's bottom slot, whose max height is the whole screen, so
                         // fillMaxHeight here stretched the bar over the entire display.
                         .heightIn(min = 48.dp)
+                        .padding(horizontal = 2.dp)
                         .clickable(role = Role.Button) { onSelect(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(
-                        imageVector = tab.icon,
-                        contentDescription = null,
-                        tint = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
-                        modifier = Modifier.size(21.dp),
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = tab.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Box(
-                        Modifier
-                            .size(width = 40.dp, height = 2.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) scheme.primary else Color.Transparent,
-                            ),
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(pillColor),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = null,
+                            tint = itemTint,
+                            modifier = Modifier.size(21.dp),
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = itemTint,
+                        )
+                    }
                 }
             }
         }
@@ -791,7 +865,7 @@ fun BadgePageHeader(
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -823,11 +897,11 @@ fun HeroSurfaceCard(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 4.dp,
+                elevation = 10.dp,
                 shape = CardShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.06f),
-                spotColor = scheme.primary.copy(alpha = 0.06f),
+                ambientColor = scheme.primary.copy(alpha = 0.18f),
+                spotColor = scheme.primary.copy(alpha = 0.18f),
             )
             .clip(CardShape)
             .background(
@@ -839,7 +913,7 @@ fun HeroSurfaceCard(
                     ),
                 ),
             )
-            .border(1.dp, palette.hairline, CardShape),
+            .border(1.dp, scheme.primary.copy(alpha = 0.16f), CardShape),
         content = content,
     )
 }
@@ -875,7 +949,7 @@ fun SectionHeading(
             )
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = scheme.onSurface,
             )
         }
@@ -927,23 +1001,46 @@ fun CompactStatCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     val metrics = LocalAgeMasterMetrics.current
     Row(
         modifier = modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 68.dp)
+            .shadow(
+                elevation = 3.dp,
+                shape = HeroShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.10f),
+                spotColor = scheme.primary.copy(alpha = 0.10f),
+            )
             .clip(HeroShape)
-            .background(scheme.surfaceContainerLowest)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.surfaceContainerLowest,
+                        lerp(scheme.surfaceContainerLowest, scheme.primary, 0.07f),
+                    ),
+                ),
+            )
+            .border(1.dp, palette.hairline, HeroShape)
             .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(palette.primaryTint),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.size(19.dp),
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
                 text = label,

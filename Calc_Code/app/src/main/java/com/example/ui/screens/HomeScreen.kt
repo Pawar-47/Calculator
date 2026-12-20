@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -67,9 +68,11 @@ import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AppMark
+import com.example.ui.components.CardShape
 import com.example.ui.components.CircleAction
 import com.example.ui.components.CompactStatCard
 import com.example.ui.components.HairlineDivider
+import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.InsetCard
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
@@ -436,12 +439,12 @@ private fun DateCard(
     }
 }
 
-/** The exact age: the three numbers, then the weekday and the next birthday. */
+/** The exact age: the three numbers, then the countdown, the weekday and the next birthday. */
 @Composable
 private fun ExactAgeCard(ageResult: AgeResult) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    InsetCard {
+    HeroSurfaceCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -487,6 +490,8 @@ private fun ExactAgeCard(ageResult: AgeResult) {
                 AgeColumn(ageResult.days.toString(), "Days", Modifier.weight(1f))
             }
 
+            NextBirthdayBar(ageResult = ageResult)
+
             HairlineDivider()
 
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -504,6 +509,59 @@ private fun ExactAgeCard(ageResult: AgeResult) {
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+    }
+}
+
+/** How much of the year has passed towards the next birthday, as a filled bar. */
+@Composable
+private fun NextBirthdayBar(ageResult: AgeResult) {
+    val scheme = MaterialTheme.colorScheme
+    val daysToGo = ageResult.nextBirthdayDays.coerceIn(0L, 366L)
+    val spent = ((366f - daysToGo.toFloat()) / 366f).coerceIn(0.03f, 1f)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Countdown to ${ordinal(ageResult.years + 1)} birthday",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = when (daysToGo) {
+                    0L -> "Today"
+                    1L -> "1 day"
+                    else -> "$daysToGo days"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = scheme.primary,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerLow),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(spent)
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(scheme.primary, scheme.secondary),
+                        ),
+                    ),
+            )
         }
     }
 }
@@ -864,21 +922,29 @@ private fun QuickTools(
             QuickTool(
                 icon = Icons.Default.CompareArrows,
                 label = "Date Diff",
+                containerColor = palette.primaryTint,
+                tint = scheme.primary,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("date_diff") }
             QuickTool(
                 icon = Icons.Default.Public,
                 label = "Planetary",
+                containerColor = palette.skyTint,
+                tint = palette.onSkyTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("planetary") }
             QuickTool(
                 icon = Icons.Default.EmojiEvents,
                 label = "Milestones",
+                containerColor = palette.amberTint,
+                tint = palette.onAmberTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("milestones") }
             QuickTool(
                 icon = Icons.Default.Star,
                 label = "Fun Facts",
+                containerColor = palette.violetTint,
+                tint = palette.onVioletTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("fun_facts") }
         }
@@ -889,27 +955,28 @@ private fun QuickTools(
 private fun QuickTool(
     icon: ImageVector,
     label: String,
+    containerColor: Color,
+    tint: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
     Column(
         modifier = modifier
-            .heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(scheme.surfaceContainerLowest)
-            .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
+            .heightIn(min = 72.dp)
+            .clip(CardShape)
+            .background(containerColor)
+            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 6.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = scheme.onSurface,
-            modifier = Modifier.size(20.dp),
+            tint = tint,
+            modifier = Modifier.size(22.dp),
         )
         Spacer(Modifier.height(4.dp))
         Text(

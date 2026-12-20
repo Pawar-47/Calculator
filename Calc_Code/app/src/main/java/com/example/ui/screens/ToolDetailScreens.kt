@@ -44,7 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -181,30 +184,46 @@ private fun ResultCard(
     rows: List<Pair<String, String>> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
-    // Every word on a filled panel takes the colour that measures as readable on it, so the panel
-    // holds up in light, dark and every accent rather than assuming one pair.
-    val contentColor = onColorFor(scheme.primaryContainer, scheme)
+    // The ink panel: inverseSurface against inverseOnSurface is a measured pair in both themes,
+    // so the figures stay readable whatever the accent.
+    val container = scheme.inverseSurface
+    val contentColor = scheme.inverseOnSurface
+    val accent = scheme.inversePrimary
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = 10.dp,
+                shape = HeroShape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.30f),
+                spotColor = scheme.primary.copy(alpha = 0.30f),
+            )
             .clip(HeroShape)
-            .background(scheme.primaryContainer)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        container,
+                        lerp(container, scheme.primary, 0.28f),
+                    ),
+                ),
+            )
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = contentColor.copy(alpha = 0.85f),
-            letterSpacing = 1.2.sp,
+            color = accent,
+            letterSpacing = 1.4.sp,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             color = contentColor,
         )
         if (rows.isNotEmpty()) {
-            HorizontalDivider(color = contentColor.copy(alpha = 0.3f))
+            HorizontalDivider(color = contentColor.copy(alpha = 0.22f))
             rows.forEach { (key, readout) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -214,7 +233,7 @@ private fun ResultCard(
                     Text(
                         text = key,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = contentColor.copy(alpha = 0.85f),
+                        color = contentColor.copy(alpha = 0.82f),
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
