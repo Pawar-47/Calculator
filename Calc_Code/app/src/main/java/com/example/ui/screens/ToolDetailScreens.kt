@@ -147,7 +147,7 @@ private fun ToolPage(
             CircleAction(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
-                containerColor = palette.primaryTint,
+                containerColor = scheme.surfaceContainerLow,
                 tint = scheme.primary,
                 onClick = onBack,
             )
@@ -477,8 +477,8 @@ private fun WorkingDaysView(onBack: () -> Unit) {
                 leading = {
                     IconWell(
                         icon = Icons.Default.DateRange,
-                        containerColor = scheme.tertiaryContainer,
-                        tint = scheme.onTertiaryContainer,
+                        containerColor = scheme.surfaceContainerLow,
+                        tint = scheme.primary,
                     )
                 },
                 title = "Include weekends",
@@ -860,7 +860,7 @@ private fun ZodiacIntelligenceView(activeDob: Date, onBack: () -> Unit) {
         ) {
             IconWell(
                 icon = Icons.Default.Public,
-                containerColor = palette.primaryTint,
+                containerColor = scheme.surfaceContainerLow,
                 tint = scheme.primary,
             )
             MonoReadout(
@@ -951,8 +951,8 @@ private fun FunFactRow(
         leading = {
             IconWell(
                 icon = icon,
-                containerColor = containerColor,
-                tint = tint,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                tint = MaterialTheme.colorScheme.primary,
                 shape = CircleShape,
             )
         },
@@ -991,7 +991,7 @@ private fun FunFactsView(activeDob: Date, onBack: () -> Unit) {
         InsetCard {
             FunFactRow(
                 icon = Icons.Default.Today,
-                containerColor = palette.primaryTint,
+                containerColor = scheme.surfaceContainerLow,
                 tint = scheme.primary,
                 title = "Days alive",
                 value = "%,d".format(days),

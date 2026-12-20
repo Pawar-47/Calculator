@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -676,6 +677,7 @@ private fun ProfileRow(
     onToggleFavorite: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
     val ageResult = remember(profile.dateOfBirthMillis) {
         AgeCalculatorEngine.calculateAge(Date(profile.dateOfBirthMillis))
@@ -703,7 +705,7 @@ private fun ProfileRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(scheme.primaryTint),
+                .background(palette.primaryTint),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -750,7 +752,7 @@ private fun ProfileRow(
                 } else {
                     "${ageResult.years} yrs old • ${days}d to birthday"
                 },
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
                 color = scheme.primary,
                 maxLines = 1,
@@ -761,7 +763,7 @@ private fun ProfileRow(
             CircleAction(
                 icon = Icons.Default.EmojiEvents,
                 contentDescription = if (profile.isFavorite) "Remove favourite" else "Make favourite",
-                containerColor = if (profile.isFavorite) scheme.primaryTint else scheme.surfaceContainerLow,
+                containerColor = if (profile.isFavorite) palette.primaryTint else scheme.surfaceContainerLow,
                 tint = if (profile.isFavorite) scheme.primary else scheme.onSurfaceVariant,
                 size = 44.dp,
                 iconSize = 19.dp,
@@ -910,8 +912,8 @@ private fun ProfileDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.NotificationsActive,
-                                containerColor = scheme.secondaryContainer,
-                                tint = scheme.onSecondaryContainer,
+                                containerColor = scheme.surfaceContainerLow,
+                                tint = scheme.primary,
                             )
                         },
                         title = "Birthday alarm",
@@ -1120,6 +1122,7 @@ private fun BirthdayToolsDialog(
     onExportIcs: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -1176,8 +1179,8 @@ private fun BirthdayToolsDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.Today,
-                                containerColor = scheme.primaryContainer,
-                                tint = scheme.onPrimaryContainer,
+                                containerColor = palette.primaryTint,
+                                tint = scheme.primary,
                             )
                         },
                         title = "From contacts",
@@ -1190,8 +1193,8 @@ private fun BirthdayToolsDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.FileUpload,
-                                containerColor = scheme.secondaryContainer,
-                                tint = scheme.onSecondaryContainer,
+                                containerColor = scheme.surfaceContainerLow,
+                                tint = scheme.primary,
                             )
                         },
                         title = "From a CSV file",
@@ -1204,8 +1207,8 @@ private fun BirthdayToolsDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.FileUpload,
-                                containerColor = scheme.secondaryContainer,
-                                tint = scheme.onSecondaryContainer,
+                                containerColor = scheme.surfaceContainerLow,
+                                tint = scheme.primary,
                             )
                         },
                         title = "From a calendar (.ics)",
@@ -1221,8 +1224,8 @@ private fun BirthdayToolsDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.FileDownload,
-                                containerColor = scheme.tertiaryContainer,
-                                tint = scheme.onTertiaryContainer,
+                                containerColor = scheme.surfaceContainerLow,
+                                tint = scheme.primary,
                             )
                         },
                         title = "Export as CSV",
@@ -1234,8 +1237,8 @@ private fun BirthdayToolsDialog(
                         leading = {
                             IconWell(
                                 icon = Icons.Default.FileDownload,
-                                containerColor = scheme.tertiaryContainer,
-                                tint = scheme.onTertiaryContainer,
+                                containerColor = scheme.surfaceContainerLow,
+                                tint = scheme.primary,
                             )
                         },
                         title = "Export as .ics",

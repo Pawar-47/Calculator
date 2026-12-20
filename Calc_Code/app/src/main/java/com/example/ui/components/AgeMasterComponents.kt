@@ -98,14 +98,14 @@ val BottomChromeSpace = 120.dp
  * paired with the platform ripple.
  */
 @Composable
-fun pressFeedback(interactionSource: MutableInteractionSource): Modifier {
+fun Modifier.pressFeedback(interactionSource: MutableInteractionSource): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.97f else 1f,
         animationSpec = spring(dampingRatio = 0.5f, stiffness = 900f),
         label = "pressScale",
     )
-    return Modifier.graphicsLayer {
+    return this.graphicsLayer {
         scaleX = scale
         scaleY = scale
     }
@@ -143,7 +143,6 @@ fun LiveCapsule(
             .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, palette.hairline, CircleShape)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -519,19 +518,25 @@ fun AgeMasterSwitch(
         label = "switchTrack",
     )    Box(
         modifier = modifier
-            .size(48.dp, 28.dp)
-            .clip(CircleShape)
-            .background(trackColor)
-            .clickable(role = Role.Switch) { onCheckedChange(!checked) }
-            .padding(2.dp),
+            .size(48.dp, 44.dp)
+            .clickable(role = Role.Switch) { onCheckedChange(!checked) },
+        contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier
-                .offset(x = thumbOffset)
-                .size(24.dp)
+            modifier = Modifier
+                .size(48.dp, 28.dp)
                 .clip(CircleShape)
-                .background(scheme.surfaceContainerLowest),
-        )
+                .background(trackColor)
+                .padding(2.dp),
+        ) {
+            Box(
+                Modifier
+                    .offset(x = thumbOffset)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(scheme.surfaceContainerLowest),
+            )
+        }
     }
 }
 
@@ -892,7 +897,7 @@ fun NumberStepper(
             contentDescription = "Decrease$suffix",
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            size = 40.dp,
+            size = 44.dp,
             iconSize = 18.dp,
             onClick = onDecrease,
         )
@@ -900,7 +905,7 @@ fun NumberStepper(
             text = value.toString(),
             style = MonoMd,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.width(36.dp),
             textAlign = TextAlign.Center,
         )
         CircleAction(
@@ -908,7 +913,7 @@ fun NumberStepper(
             contentDescription = "Increase$suffix",
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tint = MaterialTheme.colorScheme.primary,
-            size = 40.dp,
+            size = 44.dp,
             iconSize = 18.dp,
             onClick = onIncrease,
         )
@@ -1235,7 +1240,6 @@ fun PillButton(
             .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = metrics.pillPaddingH + 6.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
