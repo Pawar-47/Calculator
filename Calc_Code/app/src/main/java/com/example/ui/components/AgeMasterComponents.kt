@@ -77,6 +77,7 @@ import com.example.ui.theme.IndigoSwatch
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.Micro
+import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
 import com.example.ui.theme.SunsetSwatch
 
@@ -338,11 +339,18 @@ fun InsetRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
+    val source = remember { MutableInteractionSource() }
     val rowModifier = Modifier
         .fillMaxWidth()
+        .then(if (onClick != null) Modifier.pressFeedback(source) else Modifier)
         .then(
             if (onClick != null) {
-                Modifier.clickable(role = Role.Button, onClick = onClick)
+                Modifier.clickable(
+                    interactionSource = source,
+                    indication = LocalIndication.current,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
             } else {
                 Modifier
             },
@@ -516,7 +524,8 @@ fun AgeMasterSwitch(
     val trackColor by animateColorAsState(
         targetValue = if (checked) scheme.primary else scheme.surfaceContainerHigh,
         label = "switchTrack",
-    )    Box(
+    )
+    Box(
         modifier = modifier
             .size(48.dp, 44.dp)
             .clickable(role = Role.Switch) { onCheckedChange(!checked) },
@@ -682,16 +691,22 @@ fun AccentPicker(
                         targetValue = if (isSelected) scheme.primary else Color.Transparent,
                         label = "accentRing",
                     )
+                    val source = remember { MutableInteractionSource() }
                     Row(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
+                            .pressFeedback(source)
                             .clip(CardShape)
                             .background(
                                 if (isSelected) palette.primaryTint else scheme.surfaceContainerLow,
                             )
                             .border(2.dp, ring, CardShape)
-                            .clickable(role = Role.RadioButton) { onSelected(accent) }
+                            .clickable(
+                                interactionSource = source,
+                                indication = LocalIndication.current,
+                                role = Role.RadioButton,
+                            ) { onSelected(accent) }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -779,15 +794,21 @@ fun AgeMasterBottomBar(
                     targetValue = if (isSelected) scheme.primary else Color.Transparent,
                     label = "tabPill",
                 )
+                val source = remember { MutableInteractionSource() }
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         // Wrap the tab's own content instead of filling: the bar sits in the
                         // Scaffold's bottom slot, whose max height is the whole screen, so
                         // fillMaxHeight here stretched the bar over the entire display.
+                        .pressFeedback(source)
                         .heightIn(min = 48.dp)
                         .padding(horizontal = 3.dp)
-                        .clickable(role = Role.Button) { onSelect(tab.route) },
+                        .clickable(
+                            interactionSource = source,
+                            indication = LocalIndication.current,
+                            role = Role.Button,
+                        ) { onSelect(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
