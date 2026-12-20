@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ColorScheme
@@ -629,6 +630,46 @@ fun MonoReadout(label: String, value: String, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * A plain-language note when the inputs or the state need attention, with a one-tap way out.
+ * One pattern for every such condition: the reversed dates, the zero offset, the birth date
+ * after the reference date all look and read the same way.
+ */
+@Composable
+fun NoticeCard(
+    text: String,
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    InsetCard(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (actionText != null && onAction != null) {
+                TextAction(text = actionText, onClick = onAction)
+            }
+        }
+    }
+}
+
 /** A numeric stepper: a circle to take one off, the count, a circle to add one. */
 @Composable
 fun NumberStepper(
@@ -636,19 +677,21 @@ fun NumberStepper(
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val suffix = if (label != null) " $label" else ""
         CircleAction(
             icon = Icons.Default.Remove,
-            contentDescription = "Decrease",
+            contentDescription = "Decrease$suffix",
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            size = 36.dp,
-            iconSize = 16.dp,
+            size = 40.dp,
+            iconSize = 18.dp,
             onClick = onDecrease,
         )
         Text(
@@ -660,11 +703,11 @@ fun NumberStepper(
         )
         CircleAction(
             icon = Icons.Default.Add,
-            contentDescription = "Increase",
+            contentDescription = "Increase$suffix",
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tint = MaterialTheme.colorScheme.primary,
-            size = 36.dp,
-            iconSize = 16.dp,
+            size = 40.dp,
+            iconSize = 18.dp,
             onClick = onIncrease,
         )
     }

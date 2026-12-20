@@ -457,13 +457,13 @@ private fun TimeStepper(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StepButton(Icons.Default.ChevronLeft, "Previous", onPrevious)
+            StepButton(Icons.Default.ChevronLeft, "Previous ${caption.lowercase()}", onPrevious)
             Text(
                 text = label,
                 style = MonoMd.copy(color = scheme.onSurface),
                 maxLines = 1,
             )
-            StepButton(Icons.Default.ChevronRight, "Next", onNext)
+            StepButton(Icons.Default.ChevronRight, "Next ${caption.lowercase()}", onNext)
         }
         Text(
             text = caption,
@@ -481,7 +481,7 @@ private fun StepButton(
 ) {
     Column(
         modifier = Modifier
-            .size(32.dp)
+            .size(38.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.Center,

@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -545,7 +547,7 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                         contentDescription = "Previous month",
                         containerColor = scheme.surfaceContainerLow,
                         tint = scheme.primary,
-                        size = 30.dp,
+                        size = 36.dp,
                         iconSize = 18.dp,
                     ) {
                         month = if (month == 0) 11 else month - 1
@@ -561,7 +563,7 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                         contentDescription = "Next month",
                         containerColor = scheme.surfaceContainerLow,
                         tint = scheme.primary,
-                        size = 30.dp,
+                        size = 36.dp,
                         iconSize = 18.dp,
                     ) {
                         month = if (month == 11) 0 else month + 1
@@ -611,6 +613,19 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                                             } else {
                                                 Modifier
                                             },
+                                        )
+                                        .then(
+                                            if (hasBirthday || isToday) {
+                                                Modifier.clearAndSetSemantics {
+                                                    contentDescription = buildString {
+                                                        append("$day ${MONTH_NAMES[month]}")
+                                                        if (isToday) append(", today")
+                                                        if (hasBirthday) append(", birthday")
+                                                    }
+                                                }
+                                            } else {
+                                                Modifier
+                                            },
                                         ),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -635,7 +650,8 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                 text = if (birthdays.isEmpty()) {
                     "No birthdays this month"
                 } else {
-                    "${birthdays.size} birthday${if (birthdays.size == 1) "" else "s"} this month"
+                    val days = birthdays.sorted().joinToString(", ")
+                    "${birthdays.size} birthday${if (birthdays.size == 1) "" else "s"} this month: $days"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
@@ -733,8 +749,8 @@ private fun ProfileRow(
                 contentDescription = if (profile.isFavorite) "Remove favourite" else "Make favourite",
                 containerColor = if (profile.isFavorite) scheme.primaryContainer else scheme.surfaceContainerLow,
                 tint = if (profile.isFavorite) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                size = 32.dp,
-                iconSize = 16.dp,
+                size = 36.dp,
+                iconSize = 17.dp,
                 onClick = onToggleFavorite,
             )
             CircleAction(
@@ -742,8 +758,8 @@ private fun ProfileRow(
                 contentDescription = "Edit ${profile.name}",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.primary,
-                size = 32.dp,
-                iconSize = 16.dp,
+                size = 36.dp,
+                iconSize = 17.dp,
                 onClick = onEdit,
             )
             CircleAction(
@@ -751,8 +767,8 @@ private fun ProfileRow(
                 contentDescription = "Delete ${profile.name}",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.error,
-                size = 32.dp,
-                iconSize = 16.dp,
+                size = 36.dp,
+                iconSize = 17.dp,
                 onClick = onDelete,
             )
         }
@@ -907,12 +923,14 @@ private fun ProfileDialog(
                                 MiniStepper(
                                     label = "%02d h".format(reminderHour),
                                     modifier = Modifier.weight(1f),
+                                    description = "reminder hour",
                                     onPrevious = { reminderHour = if (reminderHour == 0) 23 else reminderHour - 1 },
                                     onNext = { reminderHour = if (reminderHour == 23) 0 else reminderHour + 1 },
                                 )
                                 MiniStepper(
                                     label = "%02d m".format(reminderMinute),
                                     modifier = Modifier.weight(1f),
+                                    description = "reminder minute",
                                     onPrevious = {
                                         reminderMinute = if (reminderMinute < 5) 55 else reminderMinute - 5
                                     },
@@ -1023,13 +1041,15 @@ private fun ProfileDialog(
 private fun MiniStepper(
     label: String,
     modifier: Modifier = Modifier,
+    description: String? = null,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val subject = description ?: "value"
     Row(
         modifier = modifier
-            .height(40.dp)
+            .height(44.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLow)
             .padding(horizontal = 4.dp),
@@ -1038,14 +1058,14 @@ private fun MiniStepper(
     ) {
         Box(
             modifier = Modifier
-                .size(30.dp)
+                .size(34.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onPrevious),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Default.ChevronLeft,
-                contentDescription = "Previous",
+                contentDescription = "Decrease $subject",
                 tint = scheme.primary,
                 modifier = Modifier.size(18.dp),
             )
@@ -1057,14 +1077,14 @@ private fun MiniStepper(
         )
         Box(
             modifier = Modifier
-                .size(30.dp)
+                .size(34.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onNext),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Next",
+                contentDescription = "Increase $subject",
                 tint = scheme.primary,
                 modifier = Modifier.size(18.dp),
             )

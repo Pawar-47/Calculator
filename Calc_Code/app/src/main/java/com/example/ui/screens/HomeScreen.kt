@@ -76,6 +76,7 @@ import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.TagPill
 import com.example.ui.components.LocalAppMessenger
+import com.example.ui.components.NoticeCard
 import com.example.ui.components.PrimaryButton
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
@@ -328,24 +329,39 @@ private fun DateInputs(
     onReferenceDateChanged: (java.util.Date) -> Unit,
 ) {
     val palette = LocalAgeMasterPalette.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        DateCard(
-            icon = Icons.Default.CalendarMonth,
-            label = "Date of Birth",
-            date = dob,
-            onDateSelected = onDobChanged,
-            modifier = Modifier.weight(1f),
-        )
-        DateCard(
-            icon = Icons.Default.CalendarMonth,
-            label = "Reference Date",
-            date = referenceDate,
-            onDateSelected = onReferenceDateChanged,
-            modifier = Modifier.weight(1f),
-        )
+    val dobAfterReference = !sameDay(dob, referenceDate) && dob.after(referenceDate)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DateCard(
+                icon = Icons.Default.CalendarMonth,
+                label = "Date of Birth",
+                date = dob,
+                onDateSelected = onDobChanged,
+                modifier = Modifier.weight(1f),
+            )
+            DateCard(
+                icon = Icons.Default.CalendarMonth,
+                label = "Reference Date",
+                date = referenceDate,
+                onDateSelected = onReferenceDateChanged,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (dobAfterReference) {
+            NoticeCard(
+                text = "Date of Birth is after the Reference Date, so the age reads zero.",
+                actionText = "Swap dates",
+                onAction = {
+                    val previousDob = dob
+                    val previousReference = referenceDate
+                    onDobChanged(previousReference)
+                    onReferenceDateChanged(previousDob)
+                },
+            )
+        }
     }
 }
 

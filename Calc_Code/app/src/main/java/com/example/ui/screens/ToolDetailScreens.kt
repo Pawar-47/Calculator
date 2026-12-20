@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -63,11 +62,11 @@ import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
 import com.example.ui.components.MonoReadout
+import com.example.ui.components.NoticeCard
 import com.example.ui.components.NumberStepper
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.TagPill
-import com.example.ui.components.TextAction
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
@@ -241,41 +240,6 @@ private fun dayOf(date: Date): Long = Calendar.getInstance().apply {
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-/** A plain-language note when the inputs need attention, with a one-tap way out. */
-@Composable
-private fun NoticeCard(
-    text: String,
-    actionText: String? = null,
-    onAction: (() -> Unit)? = null,
-) {
-    val scheme = MaterialTheme.colorScheme
-    InsetCard {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Info,
-                contentDescription = null,
-                tint = scheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (actionText != null && onAction != null) {
-                TextAction(text = actionText, onClick = onAction)
-            }
-        }
-    }
-}
-
 /** A labelled number with a stepper, the input of the date-arithmetic tools. */
 @Composable
 private fun StepperField(
@@ -298,6 +262,7 @@ private fun StepperField(
             value = value,
             onDecrease = { if (value > minimum) onValueChange(value - 1) },
             onIncrease = { onValueChange(value + 1) },
+            label = label,
         )
     }
 }
