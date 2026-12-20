@@ -7,9 +7,11 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,6 +82,7 @@ import com.example.engine.AgeCalculatorEngine
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AgeMasterSwitch
 import com.example.ui.components.BadgePageHeader
+import com.example.ui.components.BottomChromeSpace
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
@@ -95,9 +98,12 @@ import com.example.ui.components.SearchField
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.SectionLabel
+import com.example.ui.components.SheetGrabber
+import com.example.ui.components.SheetShape
 import com.example.ui.components.TagPill
 import com.example.ui.components.TextAction
 import com.example.ui.components.WellShape
+import com.example.ui.components.pressFeedback
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoSm
 import java.text.SimpleDateFormat
@@ -304,7 +310,8 @@ fun PeopleScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .padding(bottom = 96.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -315,7 +322,7 @@ fun PeopleScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentPadding = PaddingValues(bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = BottomChromeSpace),
                 verticalArrangement = Arrangement.spacedBy(SectionGap),
             ) {
                 item {
@@ -547,8 +554,8 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                         contentDescription = "Previous month",
                         containerColor = scheme.surfaceContainerLow,
                         tint = scheme.primary,
-                        size = 36.dp,
-                        iconSize = 18.dp,
+                        size = 44.dp,
+                        iconSize = 20.dp,
                     ) {
                         month = if (month == 0) 11 else month - 1
                     }
@@ -563,8 +570,8 @@ private fun BirthdayCalendarCard(dates: List<Date>) {
                         contentDescription = "Next month",
                         containerColor = scheme.surfaceContainerLow,
                         tint = scheme.primary,
-                        size = 36.dp,
-                        iconSize = 18.dp,
+                        size = 44.dp,
+                        iconSize = 20.dp,
                     ) {
                         month = if (month == 11) 0 else month + 1
                     }
@@ -677,25 +684,32 @@ private fun ProfileRow(
         BirthdayMath.daysUntil(Date(profile.dateOfBirthMillis))
     }
 
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .pressFeedback(source)
+            .clickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(40.dp)
                 .clip(CircleShape)
-                .background(scheme.primaryContainer),
+                .background(scheme.primaryTint),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = profile.name.take(1).uppercase(),
                 style = MaterialTheme.typography.titleMedium,
-                color = scheme.onPrimaryContainer,
+                color = scheme.primary,
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -743,14 +757,14 @@ private fun ProfileRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
             CircleAction(
                 icon = Icons.Default.EmojiEvents,
                 contentDescription = if (profile.isFavorite) "Remove favourite" else "Make favourite",
-                containerColor = if (profile.isFavorite) scheme.primaryContainer else scheme.surfaceContainerLow,
-                tint = if (profile.isFavorite) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                size = 36.dp,
-                iconSize = 17.dp,
+                containerColor = if (profile.isFavorite) scheme.primaryTint else scheme.surfaceContainerLow,
+                tint = if (profile.isFavorite) scheme.primary else scheme.onSurfaceVariant,
+                size = 44.dp,
+                iconSize = 19.dp,
                 onClick = onToggleFavorite,
             )
             CircleAction(
@@ -758,8 +772,8 @@ private fun ProfileRow(
                 contentDescription = "Edit ${profile.name}",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.primary,
-                size = 36.dp,
-                iconSize = 17.dp,
+                size = 44.dp,
+                iconSize = 19.dp,
                 onClick = onEdit,
             )
             CircleAction(
@@ -767,8 +781,8 @@ private fun ProfileRow(
                 contentDescription = "Delete ${profile.name}",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.error,
-                size = 36.dp,
-                iconSize = 17.dp,
+                size = 44.dp,
+                iconSize = 19.dp,
                 onClick = onDelete,
             )
         }
@@ -814,13 +828,16 @@ private fun ProfileDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(scheme.surface)
+                    .clip(SheetShape)
+                    .background(scheme.surfaceContainerLowest)
                     .navigationBarsPadding()
                     .imePadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                SheetGrabber()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -957,7 +974,7 @@ private fun ProfileDialog(
                                             Box(
                                                 modifier = Modifier
                                                     .weight(1f)
-                                                    .height(36.dp)
+                                                    .height(44.dp)
                                                     .clip(CircleShape)
                                                     .background(
                                                         if (selected) {
@@ -1049,16 +1066,16 @@ private fun MiniStepper(
     val subject = description ?: "value"
     Row(
         modifier = modifier
-            .height(44.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLow)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 2.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onPrevious),
             contentAlignment = Alignment.Center,
@@ -1077,7 +1094,7 @@ private fun MiniStepper(
         )
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onNext),
             contentAlignment = Alignment.Center,
@@ -1116,12 +1133,15 @@ private fun BirthdayToolsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(scheme.surface)
+                    .clip(SheetShape)
+                    .background(scheme.surfaceContainerLowest)
                     .navigationBarsPadding()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                SheetGrabber()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

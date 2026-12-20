@@ -1,9 +1,11 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,10 +51,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValueimport androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,12 +70,14 @@ import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AppMark
+import com.example.ui.components.BottomChromeSpace
 import com.example.ui.components.CardShape
 import com.example.ui.components.CircleAction
 import com.example.ui.components.CompactStatCard
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.InsetCard
+import com.example.ui.components.LiveCapsule
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
@@ -81,8 +85,10 @@ import com.example.ui.components.TagPill
 import com.example.ui.components.LocalAppMessenger
 import com.example.ui.components.NoticeCard
 import com.example.ui.components.PrimaryButton
+import com.example.ui.components.pressFeedback
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
+import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoSm
 
 private fun ordinal(value: Int): String {
@@ -137,6 +143,15 @@ fun HomeScreen(
     val upcoming = remember(profiles) {
         profiles.sortedBy { BirthdayMath.daysUntil(java.util.Date(it.dateOfBirthMillis)) }
     }
+    val nextBirthdayLabel = remember(dob) {
+        java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault())
+            .format(BirthdayMath.nextBirthday(dob, 0, 0))
+    }
+    val countdownValue = when (ageResult.nextBirthdayDays) {
+        0L -> "Today"
+        1L -> "Tomorrow"
+        else -> "${ageResult.nextBirthdayDays} days"
+    }
 
     if (wide) {
         Box(
@@ -149,7 +164,7 @@ fun HomeScreen(
                 .widthIn(max = metrics.contentMaxWidth)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = metrics.pageMargin)
-                .padding(top = metrics.gridGap * 2, bottom = metrics.gridGap * 3),
+                .padding(top = metrics.gridGap * 2, bottom = BottomChromeSpace),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             HomeHeader(
@@ -157,6 +172,11 @@ fun HomeScreen(
                 referenceDate = referenceDate,
                 ageResult = ageResult,
                 onReferenceDateChanged = onReferenceDateChanged,
+            )
+            LiveCapsule(
+                text = "Next birthday · $nextBirthdayLabel",
+                value = countdownValue,
+                onClick = { onNavigateToTool("milestones") },
             )
             DateInputs(
                 dob = dob,
@@ -196,7 +216,7 @@ fun HomeScreen(
                 start = metrics.pageMargin,
                 end = metrics.pageMargin,
                 top = metrics.gridGap * 2,
-                bottom = metrics.gridGap * 3,
+                bottom = BottomChromeSpace,
             ),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
@@ -206,6 +226,13 @@ fun HomeScreen(
                     referenceDate = referenceDate,
                     ageResult = ageResult,
                     onReferenceDateChanged = onReferenceDateChanged,
+                )
+            }
+            item {
+                LiveCapsule(
+                    text = "Next birthday · $nextBirthdayLabel",
+                    value = countdownValue,
+                    onClick = { onNavigateToTool("milestones") },
                 )
             }
             item {
@@ -282,8 +309,8 @@ private fun HomeHeader(
                 contentDescription = "Share summary",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.onSurface,
-                size = 36.dp,
-                iconSize = 18.dp,
+                size = 44.dp,
+                iconSize = 19.dp,
             ) {
                 val summary = buildString {
                     append("Exact age: ")
@@ -303,8 +330,8 @@ private fun HomeHeader(
                 contentDescription = "Reset reference date to today",
                 containerColor = scheme.surfaceContainerLow,
                 tint = scheme.onSurface,
-                size = 36.dp,
-                iconSize = 19.dp,
+                size = 44.dp,
+                iconSize = 20.dp,
             ) {
                 val today = java.util.Date()
                 val previous = referenceDate
@@ -380,17 +407,29 @@ private fun DateCard(
     val palette = LocalAgeMasterPalette.current
     val metrics = LocalAgeMasterMetrics.current
     var pickerOpen by remember { mutableStateOf(false) }
+    val source = remember { MutableInteractionSource() }
     val formatter = remember { java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()) }
 
     Row(
         modifier = modifier
+            .pressFeedback(source)
             .fillMaxWidth()
             .heightIn(min = metrics.dateCardHeight)
-            .clip(RoundedCornerShape(24.dp))
+            .shadow(
+                elevation = 3.dp,
+                shape = CardShape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.06f),
+            )
+            .clip(CardShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, palette.hairline, RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button) { pickerOpen = true }
-            .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV * 0.75f),
+            .clickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                role = Role.Button,
+            ) { pickerOpen = true }
+            .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV * 0.85f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -539,9 +578,7 @@ private fun NextBirthdayBar(ageResult: AgeResult) {
                     1L -> "1 day"
                     else -> "$daysToGo days"
                 },
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = scheme.primary,
+                style = MonoBold.copy(color = scheme.primary),
             )
         }
         Box(
@@ -922,29 +959,21 @@ private fun QuickTools(
             QuickTool(
                 icon = Icons.Default.CompareArrows,
                 label = "Date Diff",
-                containerColor = palette.primaryTint,
-                tint = scheme.primary,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("date_diff") }
             QuickTool(
                 icon = Icons.Default.Public,
                 label = "Planetary",
-                containerColor = palette.skyTint,
-                tint = palette.onSkyTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("planetary") }
             QuickTool(
                 icon = Icons.Default.EmojiEvents,
                 label = "Milestones",
-                containerColor = palette.amberTint,
-                tint = palette.onAmberTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("milestones") }
             QuickTool(
                 icon = Icons.Default.Star,
                 label = "Fun Facts",
-                containerColor = palette.violetTint,
-                tint = palette.onVioletTint,
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("fun_facts") }
         }
@@ -955,30 +984,41 @@ private fun QuickTools(
 private fun QuickTool(
     icon: ImageVector,
     label: String,
-    containerColor: Color,
-    tint: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .heightIn(min = 72.dp)
+            .pressFeedback(source)
+            .heightIn(min = 76.dp)
+            .shadow(
+                elevation = 3.dp,
+                shape = CardShape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.06f),
+            )
             .clip(CardShape)
-            .background(containerColor)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, CardShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .background(scheme.surfaceContainerLowest)
+            .clickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 4.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = tint,
+            tint = scheme.primary,
             modifier = Modifier.size(22.dp),
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,

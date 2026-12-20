@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -109,7 +110,11 @@ fun DateFieldRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        IconWell(icon = icon, containerColor = wellColor, tint = iconTint)
+        IconWell(
+            icon = icon,
+            containerColor = scheme.surfaceContainerLow,
+            tint = scheme.primary,
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
@@ -126,7 +131,7 @@ fun DateFieldRow(
             contentDescription = "Edit $label",
             containerColor = scheme.surfaceContainerLow,
             tint = scheme.primary,
-            size = 36.dp,
+            size = 44.dp,
             iconSize = 18.dp,
         ) { pickerOpen = true }
     }
@@ -210,12 +215,15 @@ fun AgeMasterDatePickerDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(scheme.surface)
+                    .clip(SheetShape)
+                    .background(scheme.surfaceContainerLowest)
                     .navigationBarsPadding()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                SheetGrabber()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -237,8 +245,8 @@ fun AgeMasterDatePickerDialog(
                         contentDescription = if (showYears) "Back to days" else "Close",
                         containerColor = scheme.surfaceContainerLow,
                         tint = scheme.onSurfaceVariant,
-                        size = 32.dp,
-                        iconSize = 16.dp,
+                        size = 44.dp,
+                        iconSize = 18.dp,
                     ) {
                         if (showYears) showYears = false else onDismiss()
                     }
@@ -339,14 +347,14 @@ private fun StepperGroup(
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier
-            .height(44.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLow)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 2.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        StepArrow(Icons.Default.ChevronLeft, "Previous", onPrevious)
+        StepArrow(Icons.Default.ChevronLeft, "Previous ${label.lowercase()}", onPrevious)
         Text(
             text = label,
             modifier = if (onLabelClick == null) {
@@ -362,7 +370,7 @@ private fun StepperGroup(
             maxLines = 1,
             textAlign = TextAlign.Center,
         )
-        StepArrow(Icons.Default.ChevronRight, "Next", onNext)
+        StepArrow(Icons.Default.ChevronRight, "Next ${label.lowercase()}", onNext)
     }
 }
 
@@ -370,7 +378,7 @@ private fun StepperGroup(
 private fun StepArrow(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -420,7 +428,7 @@ private fun MonthGrid(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp),
+                            .height(46.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (dayNumber != null) {
@@ -428,7 +436,7 @@ private fun MonthGrid(
                             val isToday = dayNumber == today
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(44.dp)
                                     .clip(CircleShape)
                                     .background(
                                         if (isSelected) scheme.primary else Color.Transparent,
@@ -490,7 +498,7 @@ private fun YearGrid(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
+                            .height(46.dp)
                             .clip(CircleShape)
                             .background(if (isSelected) scheme.primary else scheme.surfaceContainerLow)
                             .clickable(role = Role.Button) { onYearSelected(candidate) },

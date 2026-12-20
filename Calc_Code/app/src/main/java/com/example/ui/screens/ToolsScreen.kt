@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.BadgePageHeader
+import com.example.ui.components.BottomChromeSpace
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
@@ -217,7 +218,7 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
             start = PageMargin,
             end = PageMargin,
             top = 20.dp,
-            bottom = 32.dp,
+            bottom = BottomChromeSpace,
         ),
         verticalArrangement = Arrangement.spacedBy(SectionGap),
     ) {
@@ -258,8 +259,8 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
                             leading = {
                                 IconWell(
                                     icon = tool.icon,
-                                    containerColor = tool.containerColor,
-                                    tint = tool.tint,
+                                    containerColor = scheme.surfaceContainerLow,
+                                    tint = scheme.primary,
                                     shape = CircleShape,
                                 )
                             },

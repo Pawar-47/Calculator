@@ -38,6 +38,10 @@ data class AgeMasterPalette(
     val onSkyTint: Color,
     val violetTint: Color,
     val onVioletTint: Color,
+    /** The translucent chrome of floating tab bars and sheets: 72% surface in either theme. */
+    val glass: Color,
+    /** The 1px specular inner edge of glass chrome. */
+    val specular: Color,
 )
 
 /**
@@ -72,10 +76,13 @@ val LocalAgeMasterMetrics = staticCompositionLocalOf {
 }
 
 private fun metricsFor(width: Int): AgeMasterMetrics = when {
-    width < 360 -> AgeMasterMetrics(14.dp, 10.dp, 8.dp, 6.dp, 8.dp, 44.dp, 56.dp, 520.dp, wide = false)
-    width < 480 -> AgeMasterMetrics(20.dp, 12.dp, 8.dp, 8.dp, 10.dp, 46.dp, 60.dp, 600.dp, wide = false)
-    width < 600 -> AgeMasterMetrics(24.dp, 14.dp, 10.dp, 10.dp, 10.dp, 50.dp, 64.dp, 640.dp, wide = false)
-    width < 840 -> AgeMasterMetrics(24.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 1024.dp, wide = true)
+    // Edge-safe margins never go under 20dp, so rounded display corners never clip a label.
+    width < 360 -> AgeMasterMetrics(20.dp, 10.dp, 8.dp, 6.dp, 8.dp, 48.dp, 56.dp, 520.dp, wide = false)
+    width < 480 -> AgeMasterMetrics(20.dp, 12.dp, 8.dp, 8.dp, 10.dp, 48.dp, 60.dp, 600.dp, wide = false)
+    width < 600 -> AgeMasterMetrics(24.dp, 14.dp, 10.dp, 10.dp, 10.dp, 52.dp, 64.dp, 640.dp, wide = false)
+    // Master-detail starts at the 768dp tablet/foldable breakpoint.
+    width < 768 -> AgeMasterMetrics(24.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 720.dp, wide = false)
+    width < 1200 -> AgeMasterMetrics(24.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 1024.dp, wide = true)
     else -> AgeMasterMetrics(32.dp, 16.dp, 12.dp, 12.dp, 12.dp, 52.dp, 64.dp, 1120.dp, wide = true)
 }
 
@@ -98,6 +105,8 @@ val LocalAgeMasterPalette = staticCompositionLocalOf {
         onSkyTint = LightOnSkyTint,
         violetTint = LightVioletTint,
         onVioletTint = LightOnVioletTint,
+        glass = Color(0xB8FFFFFF),
+        specular = Color(0x99FFFFFF),
     )
 }
 
@@ -233,6 +242,8 @@ private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalet
     onSkyTint = if (darkTheme) DarkOnSkyTint else LightOnSkyTint,
     violetTint = if (darkTheme) DarkVioletTint else LightVioletTint,
     onVioletTint = if (darkTheme) DarkOnVioletTint else LightOnVioletTint,
+    glass = if (darkTheme) Color(0xB81C1C1E) else Color(0xB8FFFFFF),
+    specular = if (darkTheme) Color(0x2EFFFFFF) else Color(0x99FFFFFF),
 )
 
 @Composable

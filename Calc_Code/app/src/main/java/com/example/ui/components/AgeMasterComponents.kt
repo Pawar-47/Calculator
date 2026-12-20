@@ -3,11 +3,15 @@ package com.example.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,10 +44,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -79,6 +85,102 @@ val SectionGap = 16.dp
 val CardShape = RoundedCornerShape(16.dp)
 val HeroShape = RoundedCornerShape(24.dp)
 val WellShape = RoundedCornerShape(12.dp)
+val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+
+/**
+ * Scroll clearance under every screen so its last row scrolls cleanly past the floating glass
+ * tab bar instead of being cut off behind it.
+ */
+val BottomChromeSpace = 120.dp
+
+/**
+ * Tactile press feedback: the element dips to 0.97 while held and springs back on release,
+ * paired with the platform ripple.
+ */
+@Composable
+fun pressFeedback(interactionSource: MutableInteractionSource): Modifier {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = 900f),
+        label = "pressScale",
+    )
+    return Modifier.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/** The grab handle at the top of every inset half-sheet. */
+@Composable
+fun SheetGrabber(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(top = 10.dp, bottom = 6.dp)
+            .size(width = 36.dp, height = 4.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+    )
+}
+
+/**
+ * A live view capsule: one ongoing fact in a compact pill that sits above the content without
+ * covering it, as an OEM's live activity card does.
+ */
+@Composable
+fun LiveCapsule(
+    text: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .then(if (onClick != null) Modifier.pressFeedback(source) else Modifier)
+            .heightIn(min = 44.dp)
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerLowest)
+            .border(1.dp, palette.hairline, CircleShape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = source,
+                        indication = LocalIndication.current,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(scheme.primary),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MonoBold.copy(color = scheme.primary),
+            maxLines = 1,
+        )
+    }
+}
 
 /** The margin on either side of a screen, which follows the width of the window. */
 val PageMargin: Dp
@@ -116,20 +218,22 @@ fun PageHeader(
     }
 }
 
-/** The round header actions: share, reset, add, back. */
+/** The round header actions: share, reset, add, back. 44dp, the OEM touch minimum. */
 @Composable
 fun CircleAction(
     icon: ImageVector,
     contentDescription: String,
     containerColor: Color,
     tint: Color,
-    size: Dp = 40.dp,
+    size: Dp = 44.dp,
     iconSize: Dp = 20.dp,
     borderColor: Color? = null,
     onClick: () -> Unit,
 ) {
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
+            .pressFeedback(source)
             .size(size)
             .clip(CircleShape)
             .background(containerColor)
@@ -140,7 +244,12 @@ fun CircleAction(
                     Modifier
                 },
             )
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -190,7 +299,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** White grouped inset card with a hairline border, the canvas of every list. */
+/** White elevated focus block: the canvas tone separates it from the page, not a border. */
 @Composable
 fun InsetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
@@ -198,22 +307,14 @@ fun InsetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 5.dp,
+                elevation = 6.dp,
                 shape = HeroShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.10f),
-                spotColor = scheme.primary.copy(alpha = 0.10f),
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.06f),
             )
             .clip(HeroShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        scheme.surfaceContainerLowest,
-                        lerp(scheme.surfaceContainerLowest, scheme.primary, 0.05f),
-                    ),
-                ),
-            )
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, HeroShape),
+            .background(scheme.surfaceContainerLowest),
         content = content,
     )
 }
@@ -258,7 +359,7 @@ fun InsetRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -286,6 +387,7 @@ fun PrimaryButton(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
     // Light accents carry white text, so the gradient runs between the two dark containers;
     // dark accents carry dark text, so it lightens instead and keeps the contrast.
     val end = if (scheme.primary.luminance() > 0.5f) {
@@ -295,18 +397,24 @@ fun PrimaryButton(
     }
     Row(
         modifier = modifier
-            .height(52.dp)
+            .pressFeedback(source)
+            .heightIn(min = 52.dp)
             .shadow(
                 elevation = 8.dp,
                 shape = CircleShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.35f),
-                spotColor = scheme.primary.copy(alpha = 0.35f),
+                ambientColor = scheme.primary.copy(alpha = 0.30f),
+                spotColor = scheme.primary.copy(alpha = 0.30f),
             )
             .clip(CircleShape)
             .background(Brush.linearGradient(listOf(scheme.primary, end)))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 22.dp),
+            .clickable(
+                interactionSource = source,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -336,9 +444,10 @@ fun TextAction(
 ) {
     Row(
         modifier = modifier
+            .heightIn(min = 44.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -408,8 +517,7 @@ fun AgeMasterSwitch(
     val trackColor by animateColorAsState(
         targetValue = if (checked) scheme.primary else scheme.surfaceContainerHigh,
         label = "switchTrack",
-    )
-    Box(
+    )    Box(
         modifier = modifier
             .size(48.dp, 28.dp)
             .clip(CircleShape)
@@ -427,7 +535,7 @@ fun AgeMasterSwitch(
     }
 }
 
-/** The search field every list screen opens with. */
+/** The search field every list screen opens with: a floating pill, 48dp tall. */
 @Composable
 fun SearchField(
     value: String,
@@ -439,18 +547,17 @@ fun SearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .heightIn(min = 48.dp)
             .shadow(
-                elevation = 2.dp,
-                shape = WellShape,
+                elevation = 3.dp,
+                shape = CircleShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.05f),
-                spotColor = scheme.primary.copy(alpha = 0.05f),
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.06f),
             )
-            .clip(WellShape)
+            .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
-            .border(1.dp, LocalAgeMasterPalette.current.hairline, WellShape)
-            .padding(horizontal = 16.dp),
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -460,7 +567,12 @@ fun SearchField(
             tint = scheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 12.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
@@ -478,14 +590,22 @@ fun SearchField(
             )
         }
         if (value.isNotEmpty()) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = "Clear search",
-                tint = scheme.onSurfaceVariant,
+            Box(
                 modifier = Modifier
-                    .size(18.dp)
+                    .size(44.dp)
+                    .clip(CircleShape)
                     .clickable(role = Role.Button) { onValueChange("") },
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Clear search",
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            Spacer(Modifier.size(12.dp))
         }
     }
 }
@@ -554,7 +674,7 @@ fun AccentPicker(
                 pair.forEach { accent ->
                     val isSelected = accent == selected
                     val ring by animateColorAsState(
-                        targetValue = if (isSelected) swatchOf(accent) else Color.Transparent,
+                        targetValue = if (isSelected) scheme.primary else Color.Transparent,
                         label = "accentRing",
                     )
                     Row(
@@ -588,7 +708,7 @@ fun AccentPicker(
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = "Selected",
-                                tint = swatchOf(accent),
+                                tint = scheme.primary,
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -609,7 +729,7 @@ private fun swatchOf(accent: String): Color = when (accent) {
 /** One tab of the bottom bar. */
 data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
-/** The bottom tab bar: a floating white bar, the active tab in the accent with a short rule. */
+/** The bottom tab bar: a floating glass pill above the content, the active tab on the accent. */
 @Composable
 fun AgeMasterBottomBar(
     tabs: List<BottomTab>,
@@ -621,8 +741,8 @@ fun AgeMasterBottomBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 10.dp)
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 12.dp)
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
@@ -631,20 +751,27 @@ fun AgeMasterBottomBar(
                 .fillMaxWidth()
                 .widthIn(max = 768.dp)
                 .heightIn(min = LocalAgeMasterMetrics.current.bottomBarHeight)
-                .clip(RoundedCornerShape(16.dp))
-                .background(scheme.surfaceContainerLowest)
-                .border(1.dp, palette.hairline, RoundedCornerShape(16.dp))
-                .padding(vertical = 4.dp, horizontal = 6.dp),
+                .shadow(
+                    elevation = 14.dp,
+                    shape = RoundedCornerShape(28.dp),
+                    clip = false,
+                    ambientColor = Color.Black.copy(alpha = 0.14f),
+                    spotColor = Color.Black.copy(alpha = 0.18f),
+                )
+                .clip(RoundedCornerShape(28.dp))
+                .background(palette.glass)
+                .border(1.dp, palette.specular, RoundedCornerShape(28.dp))
+                .padding(vertical = 6.dp, horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
                 val isSelected = tab.route == currentRoute
                 val itemTint by animateColorAsState(
-                    targetValue = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
+                    targetValue = if (isSelected) scheme.onPrimary else scheme.onSurfaceVariant,
                     label = "tabTint",
                 )
                 val pillColor by animateColorAsState(
-                    targetValue = if (isSelected) palette.primaryTint else Color.Transparent,
+                    targetValue = if (isSelected) scheme.primary else Color.Transparent,
                     label = "tabPill",
                 )
                 Column(
@@ -654,16 +781,17 @@ fun AgeMasterBottomBar(
                         // Scaffold's bottom slot, whose max height is the whole screen, so
                         // fillMaxHeight here stretched the bar over the entire display.
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = 2.dp)
+                        .padding(horizontal = 3.dp)
                         .clickable(role = Role.Button) { onSelect(tab.route) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
+                    // Concentric with the 28dp bar: 6dp of padding leaves a 20dp inner pill.
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 44.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(20.dp))
                             .background(pillColor),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -897,11 +1025,11 @@ fun HeroSurfaceCard(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 10.dp,
+                elevation = 8.dp,
                 shape = CardShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.18f),
-                spotColor = scheme.primary.copy(alpha = 0.18f),
+                ambientColor = Color.Black.copy(alpha = 0.06f),
+                spotColor = Color.Black.copy(alpha = 0.08f),
             )
             .clip(CardShape)
             .background(
@@ -912,8 +1040,7 @@ fun HeroSurfaceCard(
                         palette.heroSurfaceEnd,
                     ),
                 ),
-            )
-            .border(1.dp, scheme.primary.copy(alpha = 0.16f), CardShape),
+            ),
         content = content,
     )
 }
@@ -1007,22 +1134,18 @@ fun CompactStatCard(
         modifier = modifier
             .heightIn(min = 68.dp)
             .shadow(
-                elevation = 3.dp,
+                elevation = 4.dp,
                 shape = HeroShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.10f),
-                spotColor = scheme.primary.copy(alpha = 0.10f),
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.06f),
             )
             .clip(HeroShape)
             .background(
                 Brush.linearGradient(
-                    listOf(
-                        scheme.surfaceContainerLowest,
-                        lerp(scheme.surfaceContainerLowest, scheme.primary, 0.07f),
-                    ),
+                    listOf(scheme.surfaceContainerLowest, palette.heroSurfaceEnd),
                 ),
             )
-            .border(1.dp, palette.hairline, HeroShape)
             .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1109,12 +1232,12 @@ fun PillButton(
     val metrics = LocalAgeMasterMetrics.current
     Box(
         modifier = modifier
-            .heightIn(min = 28.dp)
+            .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(scheme.surfaceContainerLowest)
             .border(1.dp, LocalAgeMasterPalette.current.hairline, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = metrics.pillPaddingH + 4.dp, vertical = 6.dp),
+            .padding(horizontal = metrics.pillPaddingH + 6.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

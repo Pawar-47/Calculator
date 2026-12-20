@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.example.engine.AgeCalculatorEngine
 import com.example.engine.BirthdayMath
 import com.example.ui.components.AgeMasterSwitch
+import com.example.ui.components.BottomChromeSpace
 import com.example.ui.components.CircleAction
 import com.example.ui.components.DateFieldRow
 import com.example.ui.components.HairlineDivider
@@ -171,7 +173,7 @@ private fun ToolPage(
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             content()
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(BottomChromeSpace))
         }
     }
 }
@@ -204,7 +206,7 @@ private fun ResultCard(
                 Brush.linearGradient(
                     listOf(
                         container,
-                        lerp(container, scheme.primary, 0.28f),
+                        lerp(container, scheme.primary, 0.16f),
                     ),
                 ),
             )
@@ -219,7 +221,7 @@ private fun ResultCard(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displaySmall,
             color = contentColor,
         )
         if (rows.isNotEmpty()) {
@@ -307,7 +309,7 @@ private fun PillToggle(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(36.dp)
+                    .heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .background(if (selected) scheme.surfaceContainerLowest else Color.Transparent)
                     .clickable(role = Role.Button) { onSelected(index) },

@@ -174,7 +174,9 @@ private fun AgeMasterApp(viewModel: AgeMasterViewModel = viewModel()) {
                 NavHost(
                     navController = navController,
                     startDestination = ROUTE_HOME,
-                    modifier = Modifier.padding(innerPadding),
+                    // Only the status bar is padded out: screens scroll behind the floating glass
+                    // tab bar and carry their own bottom clearance for it.
+                    modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                     enterTransition = {
                         fadeIn(animationSpec = tween(220)) +
                             slideInHorizontally(animationSpec = tween(220)) { it / 24 }

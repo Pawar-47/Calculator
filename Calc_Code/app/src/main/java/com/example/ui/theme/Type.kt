@@ -14,6 +14,9 @@ import com.example.R
  * The three families the design system pairs: Sora for titles and hero numerals, Instrument Sans
  * for everything readable, Spline Sans Mono for dates and counters. Each is a variable font, so a
  * weight is an axis setting rather than a second file.
+ *
+ * The scale follows the first-party OEM hierarchy: hero 28-34, screen title 32, list title 16-17,
+ * metadata 13-15, section label 13 uppercase monochrome.
  */
 @OptIn(ExperimentalTextApi::class)
 private fun variableFont(resId: Int, weight: Int): Font = Font(
@@ -50,40 +53,39 @@ val MonoBold = MonoMd.copy(fontWeight = FontWeight.SemiBold)
 val MonoScreen = MonoMd.copy(fontSize = 16.sp, lineHeight = 22.sp)
 
 val Typography = Typography(
-    // display-lg-mobile — the hero exact-age numerals.
+    // Display / hero titles: 28-34, SemiBold/Bold, tight tracking.
     displayLarge = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 42.sp,
-        lineHeight = 46.sp,
-        letterSpacing = (-1.25).sp,
+        fontSize = 34.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-1).sp,
         fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-1.1).sp,
+        fontSize = 32.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.9).sp,
         fontFeatureSettings = "tnum",
     ),
     displaySmall = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 30.sp,
-        lineHeight = 34.sp,
+        fontSize = 28.sp,
+        lineHeight = 32.sp,
         letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum",
     ),
-    // headline-lg — screen titles.
+    // Screen title: 32 bold.
     headlineLarge = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
         letterSpacing = (-0.6).sp,
     ),
-    // headline-md — the numbers in stat cards.
     headlineMedium = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
@@ -99,25 +101,24 @@ val Typography = Typography(
         lineHeight = 26.sp,
         letterSpacing = (-0.3).sp,
     ),
-    // title-md — inset row titles and section headings.
-    titleMedium = TextStyle(
-        fontFamily = InstrumentSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-    ),
-    // title-sm — compact row titles.
-    titleSmall = TextStyle(
-        fontFamily = InstrumentSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
     titleLarge = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
+    ),
+    // List title: 16-17 medium, high-contrast ink.
+    titleMedium = TextStyle(
+        fontFamily = InstrumentSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = InstrumentSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = InstrumentSans,
@@ -125,40 +126,40 @@ val Typography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
+    // Metadata / value: 14-15 regular, secondary ink for subtitles.
     bodyMedium = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
     ),
     bodySmall = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
     ),
-    // label-lg — text buttons and actions.
     labelLarge = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
+        fontSize = 15.sp,
+        lineHeight = 19.sp,
         letterSpacing = 0.1.sp,
     ),
+    // Section header: 13 medium/semibold, uppercase, muted.
     labelMedium = TextStyle(
         fontFamily = InstrumentSans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.2.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.4.sp,
     ),
-    // label-sm — captions under icons and pills.
     labelSmall = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 0.4.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp,
     ),
 )
 
@@ -174,21 +175,21 @@ val MonoSm = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp)
 val Caption = TextStyle(
     fontFamily = InstrumentSans,
     fontWeight = FontWeight.Bold,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
+    fontSize = 12.sp,
+    lineHeight = 15.sp,
     letterSpacing = 0.2.sp,
 )
 
 val Micro = TextStyle(
     fontFamily = InstrumentSans,
     fontWeight = FontWeight.Bold,
-    fontSize = 10.sp,
-    lineHeight = 13.sp,
+    fontSize = 11.sp,
+    lineHeight = 14.sp,
     letterSpacing = 0.3.sp,
 )
 
 
-/** The design's headline numbers in the cards. */
+/** The design's headline numbers in the cards: tabular figures that never jitter. */
 val FigValue = TextStyle(
     fontFamily = Sora,
     fontWeight = FontWeight.Bold,
@@ -197,3 +198,6 @@ val FigValue = TextStyle(
     letterSpacing = (-0.2).sp,
     fontFeatureSettings = "tnum",
 )
+
+/** Body text with tabular numerals, for live counters and ages in running text. */
+val Tabular: TextStyle = TextStyle(fontFeatureSettings = "tnum")

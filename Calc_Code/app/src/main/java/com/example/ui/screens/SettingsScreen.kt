@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +56,7 @@ import com.example.ui.components.AccentPicker
 import com.example.ui.components.AgeMasterSwitch
 import com.example.ui.components.AppBadge
 import com.example.ui.components.BadgePageHeader
+import com.example.ui.components.BottomChromeSpace
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.IconWell
@@ -160,7 +162,7 @@ fun SettingsScreen(
             start = PageMargin,
             end = PageMargin,
             top = 24.dp,
-            bottom = 32.dp,
+            bottom = BottomChromeSpace,
         ),
         verticalArrangement = Arrangement.spacedBy(SectionGap),
     ) {
@@ -181,8 +183,8 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.DarkMode,
-                            containerColor = palette.violetTint,
-                            tint = palette.onVioletTint,
+                            containerColor = scheme.surfaceContainerLow,
+                            tint = scheme.primary,
                             shape = CircleShape,
                         )
                     },
@@ -205,8 +207,8 @@ fun SettingsScreen(
                     ) {
                         IconWell(
                             icon = Icons.Default.Palette,
-                            containerColor = palette.roseTint,
-                            tint = palette.onRoseTint,
+                            containerColor = scheme.surfaceContainerLow,
+                            tint = scheme.primary,
                             shape = CircleShape,
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -242,7 +244,7 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.NotificationsActive,
-                            containerColor = palette.primaryTint,
+                            containerColor = scheme.surfaceContainerLow,
                             tint = scheme.primary,
                             shape = CircleShape,
                         )
@@ -345,8 +347,8 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.BatterySaver,
-                            containerColor = palette.skyTint,
-                            tint = palette.onSkyTint,
+                            containerColor = scheme.surfaceContainerLow,
+                            tint = scheme.primary,
                             shape = CircleShape,
                         )
                     },
@@ -378,8 +380,8 @@ fun SettingsScreen(
                     leading = {
                         IconWell(
                             icon = Icons.Default.Schedule,
-                            containerColor = palette.skyTint,
-                            tint = palette.onSkyTint,
+                            containerColor = scheme.surfaceContainerLow,
+                            tint = scheme.primary,
                             shape = CircleShape,
                         )
                     },
@@ -450,10 +452,10 @@ private fun TimeStepper(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             modifier = Modifier
-                .height(44.dp)
+                .heightIn(min = 48.dp)
                 .clip(CircleShape)
                 .background(scheme.surfaceContainerLow)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -481,7 +483,7 @@ private fun StepButton(
 ) {
     Column(
         modifier = Modifier
-            .size(38.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.Center,
