@@ -155,6 +155,15 @@ class AgeMasterViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Puts a deleted profile back, with the same id, so its alarms come back with it. */
+    fun restoreProfile(profile: ProfileEntity) {
+        viewModelScope.launch {
+            profileDao.insertProfile(profile)
+            BirthdayReminders.schedule(getApplication<Application>(), profile)
+            refreshAlarmsAndWidget()
+        }
+    }
+
     private suspend fun refreshAlarmsAndWidget() {
         val all = profileDao.getAllOnce()
         BirthdayReminders.scheduleAll(getApplication<Application>(), all)

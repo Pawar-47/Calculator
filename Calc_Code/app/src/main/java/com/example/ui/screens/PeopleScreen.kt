@@ -1,7 +1,10 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -82,6 +85,7 @@ import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
+import com.example.ui.components.LocalAppMessenger
 import com.example.ui.components.PageMargin
 import com.example.ui.components.PillButton
 import com.example.ui.components.PrimaryButton
@@ -90,6 +94,7 @@ import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.SectionLabel
 import com.example.ui.components.TagPill
+import com.example.ui.components.TextAction
 import com.example.ui.components.WellShape
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoSm
@@ -134,6 +139,7 @@ fun PeopleScreen(
     val palette = LocalAgeMasterPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val messenger = LocalAppMessenger.current
 
     var query by remember { mutableStateOf("") }
     var showTools by remember { mutableStateOf(false) }
@@ -143,27 +149,35 @@ fun PeopleScreen(
     var pendingExport by remember { mutableStateOf<Pair<String, String>?>(null) }
     var pendingImportIcs by remember { mutableStateOf(false) }
 
+    fun writeExport(uri: Uri?, name: String, content: String?) {
+        if (uri == null || content == null) return
+        val saved = runCatching {
+            val stream = context.contentResolver.openOutputStream(uri)
+                ?: error("No stream for $uri")
+            stream.bufferedWriter().use { it.write(content) }
+        }.isSuccess
+        messenger.tell(
+            if (saved) {
+                "Exported ${birthdayCount(profiles.size)} to $name"
+            } else {
+                "Couldn't save $name · your ${birthdayCount(profiles.size)} are unchanged"
+            },
+        )
+    }
+
     val createCsv = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
-        val content = pendingExport?.second
+        val export = pendingExport
         pendingExport = null
-        if (uri != null && content != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(content) }
-            }
-        }
+        writeExport(uri, export?.first ?: "birthdays.csv", export?.second)
     }
     val createIcs = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/calendar"),
     ) { uri ->
-        val content = pendingExport?.second
+        val export = pendingExport
         pendingExport = null
-        if (uri != null && content != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(content) }
-            }
-        }
+        writeExport(uri, export?.first ?: "birthdays.ics", export?.second)
     }
     val openFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -174,25 +188,58 @@ fun PeopleScreen(
         scope.launch {
             val text = runCatching {
                 context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            }.getOrNull() ?: return@launch
-            val imported = if (asIcs) BirthdayBackup.fromIcs(text) else BirthdayBackup.fromCsv(text)
-            if (imported.isNotEmpty()) onAddProfiles(imported)
+            }.getOrNull()
+            if (text == null) {
+                messenger.tell(
+                    "Couldn't open that file · nothing was imported, " +
+                        "your ${birthdayCount(profiles.size)} are unchanged",
+                )
+                return@launch
+            }
+            val imported = runCatching {
+                if (asIcs) BirthdayBackup.fromIcs(text) else BirthdayBackup.fromCsv(text)
+            }.getOrNull().orEmpty()
+            if (imported.isEmpty()) {
+                messenger.tell(
+                    if (asIcs) {
+                        "No dated birthdays in that calendar file · nothing was added"
+                    } else {
+                        "No birthdays in that CSV · expected name, date of birth and relation on each line"
+                    },
+                )
+            } else {
+                onAddProfiles(imported)
+            }
         }
     }
+
+    fun importContactsNow() {
+        val contacts = BirthdayBackup.fromContacts(context)
+        if (contacts.isEmpty()) {
+            messenger.tell("No birthdays found in Contacts · add a birthday to a contact, then try again")
+        } else {
+            onAddProfiles(contacts)
+        }
+    }
+
     val requestContacts = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (!granted) return@rememberLauncherForActivityResult
-        val contacts = BirthdayBackup.fromContacts(context)
-        if (contacts.isNotEmpty()) onAddProfiles(contacts)
+        if (!granted) {
+            messenger.tell(
+                message = "Contacts permission denied · no birthdays were imported",
+                actionLabel = "Open settings",
+            ) { openAppSettings(context) }
+            return@rememberLauncherForActivityResult
+        }
+        importContactsNow()
     }
 
     fun importContacts() {
         val granted = context.checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
             PackageManager.PERMISSION_GRANTED
         if (granted) {
-            val contacts = BirthdayBackup.fromContacts(context)
-            if (contacts.isNotEmpty()) onAddProfiles(contacts)
+            importContactsNow()
         } else {
             requestContacts.launch(Manifest.permission.READ_CONTACTS)
         }
@@ -241,6 +288,14 @@ fun PeopleScreen(
             onValueChange = { query = it },
             placeholder = "Search by name or relation...",
         )
+        if (trimmed.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "${filtered.size} of ${profiles.size} profiles match \"$trimmed\"",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+            )
+        }
         Spacer(modifier = Modifier.height(SectionGap))
 
         if (profiles.isEmpty()) {
@@ -277,12 +332,20 @@ fun PeopleScreen(
                 if (filtered.isEmpty()) {
                     item {
                         InsetCard {
-                            Text(
-                                text = "No profile matches \"$trimmed\".",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = scheme.onSurfaceVariant,
-                                modifier = Modifier.padding(16.dp),
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = "No profile matches \"$trimmed\". " +
+                                        "Your other ${profiles.size - filtered.size} profiles are still saved.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                                TextAction(text = "Clear search") { query = "" }
+                            }
                         }
                     }
                 }
@@ -350,13 +413,21 @@ fun PeopleScreen(
             },
             onExportCsv = {
                 showTools = false
-                pendingExport = "birthdays.csv" to BirthdayBackup.toCsv(profiles)
-                createCsv.launch("birthdays.csv")
+                if (profiles.isEmpty()) {
+                    messenger.tell("Nothing to export yet · save a profile first")
+                } else {
+                    pendingExport = "birthdays.csv" to BirthdayBackup.toCsv(profiles)
+                    createCsv.launch("birthdays.csv")
+                }
             },
             onExportIcs = {
                 showTools = false
-                pendingExport = "birthdays.ics" to BirthdayBackup.toIcs(profiles)
-                createIcs.launch("birthdays.ics")
+                if (profiles.isEmpty()) {
+                    messenger.tell("Nothing to export yet · save a profile first")
+                } else {
+                    pendingExport = "birthdays.ics" to BirthdayBackup.toIcs(profiles)
+                    createIcs.launch("birthdays.ics")
+                }
             },
         )
     }
@@ -1200,4 +1271,17 @@ private fun leadDayLabel(days: Int): String = when (days) {
     0 -> "On the day"
     1 -> "1 day before"
     else -> "$days days before"
+}
+
+private fun birthdayCount(count: Int): String =
+    "$count ${if (count == 1) "profile" else "profiles"}"
+
+private fun openAppSettings(context: android.content.Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
 }

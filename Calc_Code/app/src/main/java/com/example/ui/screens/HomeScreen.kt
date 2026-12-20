@@ -75,6 +75,7 @@ import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.TagPill
+import com.example.ui.components.LocalAppMessenger
 import com.example.ui.components.PrimaryButton
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
@@ -95,6 +96,14 @@ private fun ordinal(value: Int): String {
 
 /** The short form of a fact, so a stone or a flower stays on one line. */
 private fun shortFact(value: String): String = value.substringBefore(" / ").trim()
+
+/** Whether two dates fall on the same calendar day, so a reset can say "already today". */
+private fun sameDay(a: java.util.Date, b: java.util.Date): Boolean {
+    val calA = java.util.Calendar.getInstance().apply { time = a }
+    val calB = java.util.Calendar.getInstance().apply { time = b }
+    return calA.get(java.util.Calendar.YEAR) == calB.get(java.util.Calendar.YEAR) &&
+        calA.get(java.util.Calendar.DAY_OF_YEAR) == calB.get(java.util.Calendar.DAY_OF_YEAR)
+}
 
 /** A generation in a few characters: "Millennial", "Gen Z", "Boomer". */
 private fun shortGeneration(value: String): String = when {
@@ -141,6 +150,7 @@ fun HomeScreen(
         ) {
             HomeHeader(
                 dob = dob,
+                referenceDate = referenceDate,
                 ageResult = ageResult,
                 onReferenceDateChanged = onReferenceDateChanged,
             )
@@ -189,6 +199,7 @@ fun HomeScreen(
             item {
                 HomeHeader(
                     dob = dob,
+                    referenceDate = referenceDate,
                     ageResult = ageResult,
                     onReferenceDateChanged = onReferenceDateChanged,
                 )
@@ -221,12 +232,14 @@ fun HomeScreen(
 @Composable
 private fun HomeHeader(
     dob: java.util.Date,
+    referenceDate: java.util.Date,
     ageResult: AgeResult,
     onReferenceDateChanged: (java.util.Date) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
     val formatter = remember {
         java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault())
     }
@@ -288,7 +301,20 @@ private fun HomeHeader(
                 tint = scheme.onSurface,
                 size = 36.dp,
                 iconSize = 19.dp,
-            ) { onReferenceDateChanged(java.util.Date()) }
+            ) {
+                val today = java.util.Date()
+                val previous = referenceDate
+                if (sameDay(previous, today)) {
+                    messenger.tell("Reference date is already today, ${formatter.format(today)}")
+                } else {
+                    onReferenceDateChanged(today)
+                    messenger.tell(
+                        message = "Reference date set to ${formatter.format(today)}",
+                        actionLabel = "Undo",
+                        onAction = { onReferenceDateChanged(previous) },
+                    )
+                }
+            }
         }
     }
 }

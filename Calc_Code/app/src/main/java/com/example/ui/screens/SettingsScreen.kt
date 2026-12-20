@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,10 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatterySaver
-import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
@@ -33,20 +32,25 @@ import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.components.AccentPicker
 import com.example.ui.components.AgeMasterSwitch
 import com.example.ui.components.AppBadge
@@ -56,10 +60,10 @@ import com.example.ui.components.HeroSurfaceCard
 import com.example.ui.components.IconWell
 import com.example.ui.components.InsetCard
 import com.example.ui.components.InsetRow
+import com.example.ui.components.LocalAppMessenger
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionHeading
-import com.example.ui.components.SectionLabel
 import com.example.ui.components.TagPill
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoMd
@@ -77,28 +81,77 @@ fun SettingsScreen(
     onTimeFormatChanged: (Boolean) -> Unit,
     onNotificationsChanged: (Boolean) -> Unit,
     onReminderTimeChanged: (Int, Int) -> Unit,
+    profileCount: Int = 0,
 ) {
     val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
 
-    val requestNotifications = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        onNotificationsChanged(granted)
+    // Coming back from Android's settings should show what changed there, not the state from before.
+    var refreshKey by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshKey++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val notificationsGranted = remember(notificationsEnabled) {
+    fun notificationsAllowed(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
-    }
-    val exactAlarms = remember {
+
+    fun exactAlarmsAllowed(): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: false
         } else {
             true
         }
+
+    val notificationsGranted = remember(refreshKey, notificationsEnabled) { notificationsAllowed() }
+    val exactAlarms = remember(refreshKey) { exactAlarmsAllowed() }
+    val batteryExempt = remember(refreshKey) {
+        context.getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(context.packageName) ?: false
+    }
+
+    val requestNotifications = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        onNotificationsChanged(granted)
+        if (granted) {
+            messenger.tell("Birthday reminders are on")
+        } else {
+            messenger.tell(
+                message = "Notifications are blocked for AgeMaster, so no reminder can show",
+                actionLabel = "Open settings",
+            ) { openAppSettings(context) }
+        }
+    }
+
+    fun setNotifications(enabled: Boolean) {
+        if (!enabled) {
+            onNotificationsChanged(false)
+            messenger.tell("Birthday reminders are off · each profile keeps its time and lead days")
+            return
+        }
+        onNotificationsChanged(true)
+        if (notificationsGranted) {
+            messenger.tell("Birthday reminders are on")
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    val alarmsReady = notificationsEnabled && notificationsGranted && exactAlarms
+    val alarmStatus = when {
+        !notificationsEnabled -> "Off"
+        !notificationsGranted -> "Permission blocked"
+        !exactAlarms -> "Exact alarms off"
+        else -> if (profileCount == 0) "Ready · no profiles" else "Ready"
     }
 
     LazyColumn(
@@ -175,7 +228,12 @@ fun SettingsScreen(
         }
 
         item {
-            SectionLabel(text = "Birthday Alarms")
+            SectionHeading(
+                title = "Birthday Alarms",
+                pillText = alarmStatus,
+                pillContainerColor = if (alarmsReady) palette.primaryTint else palette.amberTint,
+                pillContentColor = if (alarmsReady) scheme.primary else palette.onAmberTint,
+            )
         }
 
         item {
@@ -190,31 +248,28 @@ fun SettingsScreen(
                         )
                     },
                     title = "Birthday Notifications",
-                    subtitle = if (notificationsGranted) {
-                        "A reminder on each saved birthday"
-                    } else {
-                        "Allow notifications to receive them"
+                    subtitle = when {
+                        !notificationsEnabled ->
+                            "Off · turn on for a reminder on each of the $profileCount saved birthdays"
+                        notificationsGranted ->
+                            if (profileCount == 0) {
+                                "On · reminders start once you save a profile"
+                            } else {
+                                "On · a reminder for each of the $profileCount saved birthdays"
+                            }
+                        else -> "Blocked in Android settings · tap to allow"
                     },
                     onClick = {
-                        if (notificationsEnabled && !notificationsGranted) {
-                            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            val next = !notificationsEnabled
-                            onNotificationsChanged(next)
-                            if (next && !notificationsGranted) {
-                                requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
+                        when {
+                            !notificationsEnabled -> setNotifications(true)
+                            !notificationsGranted -> openAppSettings(context)
+                            else -> setNotifications(false)
                         }
                     },
                     trailing = {
                         AgeMasterSwitch(
                             checked = notificationsEnabled,
-                            onCheckedChange = { enabled ->
-                                onNotificationsChanged(enabled)
-                                if (enabled && !notificationsGranted) {
-                                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                }
-                            },
+                            onCheckedChange = { enabled -> setNotifications(enabled) },
                         )
                     },
                 )
@@ -273,8 +328,15 @@ fun SettingsScreen(
                             )
                         },
                         title = "Allow exact alarms",
-                        subtitle = "Android may delay reminders by a few minutes without it",
+                        subtitle = "Android may delay reminders by a few minutes without it · tap to allow",
                         onClick = { openExactAlarmSettings(context) },
+                        trailing = {
+                            TagPill(
+                                text = "Off",
+                                containerColor = scheme.errorContainer,
+                                contentColor = scheme.onErrorContainer,
+                            )
+                        },
                     )
                 }
 
@@ -288,9 +350,20 @@ fun SettingsScreen(
                             shape = CircleShape,
                         )
                     },
-                    title = "Keep reminders on time",
-                    subtitle = "Exempt AgeMaster from battery optimization",
+                    title = if (batteryExempt) "Reminders allowed in background" else "Keep reminders on time",
+                    subtitle = if (batteryExempt) {
+                        "AgeMaster is exempt from battery optimization"
+                    } else {
+                        "Exempt AgeMaster so Android does not delay reminders · tap to open settings"
+                    },
                     onClick = { openBatterySettings(context) },
+                    trailing = {
+                        TagPill(
+                            text = if (batteryExempt) "Exempt" else "Optimized",
+                            containerColor = if (batteryExempt) palette.primaryTint else palette.amberTint,
+                            contentColor = if (batteryExempt) scheme.primary else palette.onAmberTint,
+                        )
+                    },
                 )
             }
         }
@@ -442,12 +515,16 @@ private fun openBatterySettings(context: Context) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }.onFailure {
-        runCatching {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(Uri.parse("package:${context.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
+        openAppSettings(context)
+    }
+}
+
+private fun openAppSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 }

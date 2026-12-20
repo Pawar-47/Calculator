@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +46,7 @@ import com.example.ui.components.PageMargin
 import com.example.ui.components.SearchField
 import com.example.ui.components.SectionGap
 import com.example.ui.components.SectionLabel
+import com.example.ui.components.TextAction
 import com.example.ui.theme.LocalAgeMasterPalette
 
 private data class Tool(
@@ -195,6 +197,7 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
     )
 
     val trimmed = query.trim()
+    val totalTools = groups.sumOf { it.tools.size }
     val visibleGroups = groups
         .map { group ->
             group.copy(
@@ -206,6 +209,7 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
             )
         }
         .filter { it.tools.isNotEmpty() }
+    val shownTools = visibleGroups.sumOf { it.tools.size }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -230,6 +234,16 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
                 onValueChange = { query = it },
                 placeholder = "Search tools...",
             )
+        }
+
+        if (trimmed.isNotEmpty()) {
+            item {
+                Text(
+                    text = "$shownTools of $totalTools tools match \"$trimmed\"",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
         }
 
         visibleGroups.forEach { group ->
@@ -268,14 +282,20 @@ fun ToolsScreen(onSelectTool: (String) -> Unit) {
         if (visibleGroups.isEmpty()) {
             item {
                 InsetCard {
-                    Text(
-                        text = "No tools match \"$trimmed\".",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant,
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                    )
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = "No tools match \"$trimmed\". " +
+                                "All $totalTools tools are still here across ${groups.size} groups.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onSurfaceVariant,
+                        )
+                        TextAction(text = "Clear search") { query = "" }
+                    }
                 }
             }
         }

@@ -807,6 +807,8 @@ fun SectionHeading(
     title: String,
     modifier: Modifier = Modifier,
     pillText: String? = null,
+    pillContainerColor: Color? = null,
+    pillContentColor: Color? = null,
     actionText: String? = null,
     actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null,
@@ -841,8 +843,8 @@ fun SectionHeading(
             pillText?.let {
                 TagPill(
                     text = it,
-                    containerColor = palette.primaryTint,
-                    contentColor = scheme.primary,
+                    containerColor = pillContainerColor ?: palette.primaryTint,
+                    contentColor = pillContentColor ?: scheme.primary,
                 )
             }
             if (actionText != null && onAction != null) {

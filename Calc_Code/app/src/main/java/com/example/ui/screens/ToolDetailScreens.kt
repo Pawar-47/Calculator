@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -66,6 +67,7 @@ import com.example.ui.components.NumberStepper
 import com.example.ui.components.PageMargin
 import com.example.ui.components.SectionGap
 import com.example.ui.components.TagPill
+import com.example.ui.components.TextAction
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
@@ -230,6 +232,50 @@ private fun ResultCard(
     }
 }
 
+/** The midnight of a date, so two days can be compared without the time of day getting in. */
+private fun dayOf(date: Date): Long = Calendar.getInstance().apply {
+    time = date
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+/** A plain-language note when the inputs need attention, with a one-tap way out. */
+@Composable
+private fun NoticeCard(
+    text: String,
+    actionText: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    InsetCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (actionText != null && onAction != null) {
+                TextAction(text = actionText, onClick = onAction)
+            }
+        }
+    }
+}
+
 /** A labelled number with a stepper, the input of the date-arithmetic tools. */
 @Composable
 private fun StepperField(
@@ -304,6 +350,7 @@ private fun DateDifferenceView(onBack: () -> Unit) {
     val diff = remember(startDate, endDate) {
         AgeCalculatorEngine.calculateDateDifference(startDate, endDate)
     }
+    val reversed = remember(startDate, endDate) { dayOf(endDate) < dayOf(startDate) }
 
     ToolPage("date_diff", onBack) {
         InsetCard {
@@ -323,6 +370,17 @@ private fun DateDifferenceView(onBack: () -> Unit) {
                 wellColor = scheme.secondaryContainer,
                 iconTint = scheme.onSecondaryContainer,
                 onDateSelected = { endDate = it },
+            )
+        }
+        if (reversed) {
+            NoticeCard(
+                text = "The end date comes before the start date, so every figure reads zero.",
+                actionText = "Swap dates",
+                onAction = {
+                    val earlier = startDate
+                    startDate = endDate
+                    endDate = earlier
+                },
             )
         }
         ResultCard(
@@ -381,8 +439,14 @@ private fun DateAddSubtractView(onBack: () -> Unit) {
                 StepperField("Days", days) { days = it }
             }
         }
+        if (years == 0 && months == 0 && weeks == 0 && days == 0) {
+            NoticeCard(
+                text = "No offset yet, so the result is the base date. " +
+                    "Add a day, week, month, or year to move it.",
+            )
+        }
         ResultCard(
-            label = "Resulting date",
+            label = if (isAdd) "Date after adding" else "Date after subtracting",
             value = formatter("EEE, dd MMM yyyy").format(resultDate),
         )
     }
@@ -401,6 +465,7 @@ private fun WorkingDaysView(onBack: () -> Unit) {
     val workingDays = remember(startDate, endDate, includeWeekends) {
         AgeCalculatorEngine.calculateWorkingDays(startDate, endDate, includeWeekends)
     }
+    val reversed = remember(startDate, endDate) { dayOf(endDate) < dayOf(startDate) }
 
     ToolPage("working_days", onBack) {
         InsetCard {
@@ -437,6 +502,17 @@ private fun WorkingDaysView(onBack: () -> Unit) {
                         checked = includeWeekends,
                         onCheckedChange = { includeWeekends = it },
                     )
+                },
+            )
+        }
+        if (reversed) {
+            NoticeCard(
+                text = "The end date comes before the start date, so the count reads 0.",
+                actionText = "Swap dates",
+                onAction = {
+                    val earlier = startDate
+                    startDate = endDate
+                    endDate = earlier
                 },
             )
         }
@@ -621,6 +697,10 @@ private fun EligibilityView(activeDob: Date, onBack: () -> Unit) {
 
     val age = remember(dob, targetDate) { AgeCalculatorEngine.calculateAge(dob, targetDate) }
     val isEligible = age.years >= minYears
+    val cutoffBeforeBirth = remember(dob, targetDate) { dayOf(targetDate) < dayOf(dob) }
+    val eligibleOn = remember(dob, minYears) {
+        AgeCalculatorEngine.addSubtractDate(dob, minYears, 0, 0, 0, true)
+    }
 
     ToolPage("eligibility", onBack) {
         InsetCard {
@@ -650,13 +730,28 @@ private fun EligibilityView(activeDob: Date, onBack: () -> Unit) {
                 StepperField("Minimum age (years)", minYears, minimum = 1) { minYears = it }
             }
         }
+        if (cutoffBeforeBirth) {
+            NoticeCard(
+                text = "The cutoff date is before the date of birth, so the age reads zero.",
+                actionText = "Use today",
+                onAction = { targetDate = Date() },
+            )
+        }
         ResultCard(
             label = "Eligibility",
-            value = if (isEligible) "Eligible" else "Not eligible",
-            rows = listOf(
-                "Age at cutoff" to "${age.years} Y, ${age.months} M, ${age.days} D",
-                "Required" to "$minYears+ years",
-            ),
+            value = if (isEligible) "Eligible" else "Not eligible yet",
+            rows = if (isEligible) {
+                listOf(
+                    "Age at cutoff" to "${age.years} Y, ${age.months} M, ${age.days} D",
+                    "Required" to "$minYears+ years",
+                )
+            } else {
+                listOf(
+                    "Age at cutoff" to "${age.years} Y, ${age.months} M, ${age.days} D",
+                    "Required" to "$minYears+ years",
+                    "Eligible on" to formatter("dd MMM yyyy").format(eligibleOn),
+                )
+            },
         )
     }
 }
