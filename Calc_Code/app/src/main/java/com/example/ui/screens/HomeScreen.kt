@@ -713,7 +713,7 @@ private fun AnnualOrbit(
                     measurer = measurer,
                     text = capsuleText,
                     anchor = pointAt(cx, cy, R + 26.dp.toPx(), markerAngle),
-                    angle = markerAngle,
+                    angleDeg = markerAngle,
                     bounds = size,
                     background = palette.heroSurface,
                     border = palette.accentCopper.copy(alpha = 0.45f),
@@ -1391,8 +1391,8 @@ private fun DrawScope.drawTangentialLabel(
     val layout = measurer.measure(text, style)
     // Upright rule: of the two tangent rotations, keep whichever points the text's top into
     // the upper half of the screen, so a label never reads upside-down.
-    val a1 = (angleDeg + 90f).mod(360f)
-    val a2 = (angleDeg - 90f).mod(360f)
+    val a1 = ((angleDeg + 90f) % 360f + 360f) % 360f
+    val a2 = ((angleDeg - 90f) % 360f + 360f) % 360f
     val rotation = if (a1 <= 90f || a1 >= 270f) a1 else a2
     rotate(degrees = rotation, pivot = pos) {
         drawText(
@@ -1418,7 +1418,7 @@ private fun DrawScope.drawCapsuleLabel(
 ) {
     val layout = measurer.measure(
         text,
-        TextStyle(SectionHeader).copy(color = textColor),
+        SectionHeader.copy(color = textColor),
     )
     val padH = 8.dp.toPx()
     val padV = 4.dp.toPx()
