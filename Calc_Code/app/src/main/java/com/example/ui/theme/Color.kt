@@ -2,43 +2,41 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// AgeMaster — Alabaster Editorial design system.
-// Warm alabaster horological editorial: flat porcelain surfaces, crisp 1dp hairline rules,
-// muted copper/terracotta accents, high-contrast editorial serif numerals and clean
-// grotesque sans labels. Surfaces carry the content by tone; hairlines divide, never box.
+// AgeMaster — warm ivory editorial design system.
+// Warm ivory page, warm-white cards, thin beige dividers, a restrained burnt-copper accent,
+// near-black warm charcoal text, serif numerals. Tokens live here; nothing scatters raw hexes.
 
-// ---- Light (Alabaster) tokens, straight from the spec. ----
-val BackgroundAlabaster = Color(0xFFFAF7F2)
-val SurfacePillTint = Color(0xFFEFE6DC)
-val SurfaceNavGlass = Color(0xF2F4F1EC.toInt()) // #F4F1EC at 92% alpha
-val InkPrimary = Color(0xFF1C1B1A)
-val InkSecondary = Color(0xFF5C5650)
-val InkMuted = Color(0xFF8A837C)
-val AccentTerracotta = Color(0xFFC85A32)
-val AccentCopperArc = Color(0xFFB8866B)
-val HairlineRule = Color(0xFFE3DCD2)
-val ShadowSoft = Color(0xFF1A1816)
-val HairlineWarm = Color(0xFFE5D7C8) // pill border
-val NavBorder = Color(0xFFE8E2DA) // nav pill border
-val MinorTickWarm = Color(0xFFC8BFB5) // minor ruler ticks
-val CardAlabaster = Color(0xFFFFFFFF) // the one elevated tone: interactive wells
+// ---- Light tokens, from the design contract. ----
+val BackgroundIvory = Color(0xFFFBF6F0)
+val SurfaceWarmWhite = Color(0xFFFFF9F4)
+val SurfaceAlt = Color(0xFFF7EEE7)
+val TextPrimary = Color(0xFF211A17)
+val TextSecondary = Color(0xFF66554D)
+val TextMuted = Color(0xFF8A766C)
+val Copper = Color(0xFFB85C2B)
+val CopperDeep = Color(0xFFA84920)
+val CopperLight = Color(0xFFE9B99D)
+val DividerWarm = Color(0xFFE5CFC0)
+val ShadowWarm = Color(0xFF2A170D)
+// A very pale copper wash for icon circles and the selected nav capsule.
+val CopperWash = Color(0xFFF6E7DA)
+val PeachCapsule = Color(0xFFF8E7DB)
 
-// Dark ("Obsidian") counterparts, warm-inked rather than blue-grey.
-val DarkBackgroundAlabaster = Color(0xFF141210)
-val DarkSurfacePillTint = Color(0xFF2E2925)
-val DarkNavGlass = Color(0xF2201E1B.toInt()) // warm dark glass at 92% alpha
-val DarkInkPrimary = Color(0xFFF2EDE6)
-val DarkInkSecondary = Color(0xFFB4ACA2)
-val DarkInkMuted = Color(0xFF857D74)
-val DarkAccentTerracotta = Color(0xFFD9703F)
-val DarkAccentCopperArc = Color(0xFFC99B7E)
-val DarkHairlineRule = Color(0xFF3A342E)
-val DarkHairlineWarm = Color(0xFF463B30)
-val DarkNavBorder = Color(0xFF463F37)
-val DarkMinorTickWarm = Color(0xFF57504A)
-val DarkCardAlabaster = Color(0xFF1E1B18)
+// ---- Dark counterparts: deep warm graphite, never a plain inversion. ----
+val DarkBackgroundIvory = Color(0xFF171310)
+val DarkSurfaceWarmWhite = Color(0xFF211B17)
+val DarkSurfaceAlt = Color(0xFF2A221C)
+val DarkTextPrimary = Color(0xFFF3EAE3)
+val DarkTextSecondary = Color(0xFFBBA79B)
+val DarkTextMuted = Color(0xFF8E7A6D)
+val DarkCopper = Color(0xFFD08154)
+val DarkCopperDeep = Color(0xFFE5A374)
+val DarkCopperLight = Color(0xFF4A3628)
+val DarkDividerWarm = Color(0xFF3B2F26)
+val DarkCopperWash = Color(0xFF2F241D)
+val DarkPeachCapsule = Color(0xFF3A2A20)
 
-// Error stays legible on porcelain and obsidian alike.
+// Error stays legible on ivory and graphite alike.
 val LightError = Color(0xFFB3261E)
 val LightOnError = Color(0xFFFFFFFF)
 val LightErrorContainer = Color(0xFFF9DEDC)
@@ -48,16 +46,16 @@ val DarkOnError = Color(0xFF601410)
 val DarkErrorContainer = Color(0xFF8C1D18)
 val DarkOnErrorContainer = Color(0xFFF9DEDC)
 
-// ---- The accent family Settings swaps: four hue-separated editorial accents that all sit
-// ---- honestly on porcelain and obsidian. Stored values stay stable ("Cobalt", …) so saved
-// ---- preferences keep working; each key now renders its crafted hue.
-val TerracottaLight = Color(0xFFC85A32) // burnt orange — the design's own accent
-val TerracottaDark = Color(0xFFD9703F)
-val OchreLight = Color(0xFFA07315) // manuscript gold
+// ---- The accent family Settings swaps: four hue-separated editorial accents on ivory. ----
+// Stored values stay stable ("Cobalt", …) so saved preferences keep working; each key now
+// renders its crafted hue.
+val TerracottaLight = Color(0xFFB85C2B)
+val TerracottaDark = Color(0xFFD08154)
+val OchreLight = Color(0xFF9A6D14)
 val OchreDark = Color(0xFFD2A63F)
-val VerdigrisLight = Color(0xFF2E6F5E) // patina green
+val VerdigrisLight = Color(0xFF2E6F5E)
 val VerdigrisDark = Color(0xFF5EA892)
-val PrussianLight = Color(0xFF3D5E8C) // deep drafting blue
+val PrussianLight = Color(0xFF3D5E8C)
 val PrussianDark = Color(0xFF82A5CC)
 
 // Swatches the AccentPicker draws, in the order it shows them.

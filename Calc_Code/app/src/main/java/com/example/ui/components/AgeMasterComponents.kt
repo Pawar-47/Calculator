@@ -754,7 +754,7 @@ private fun accentLabel(accent: String): String = when (accent) {
 /** One tab of the bottom bar. */
 data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
-/** The bottom tab bar: a floating warm-glass pill, the active tab in an inner capsule. */
+/** The bottom tab bar: a floating warm-white capsule; the selected tab sits in a peach pill. */
 @Composable
 fun AgeMasterBottomBar(
     tabs: List<BottomTab>,
@@ -766,8 +766,8 @@ fun AgeMasterBottomBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp)
-            .padding(bottom = 20.dp)
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 16.dp)
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
@@ -780,11 +780,11 @@ fun AgeMasterBottomBar(
                     shape = CircleShape,
                     clip = false,
                     ambientColor = palette.inkPrimary.copy(alpha = 0.08f),
-                    spotColor = palette.inkPrimary.copy(alpha = 0.08f),
+                    spotColor = palette.inkPrimary.copy(alpha = 0.10f),
                 )
                 .clip(CircleShape)
-                .background(palette.glass)
-                .border(1.dp, palette.navBorder, CircleShape)
+                .background(palette.heroSurface)
+                .border(1.dp, palette.hairline, CircleShape)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -793,10 +793,12 @@ fun AgeMasterBottomBar(
                 val isSelected = tab.route == currentRoute
                 val itemTint by animateColorAsState(
                     targetValue = if (isSelected) scheme.primary else palette.inkSecondary,
+                    animationSpec = spring(stiffness = 1200f),
                     label = "tabTint",
                 )
                 val pillColor by animateColorAsState(
-                    targetValue = if (isSelected) palette.pillTint else Color.Transparent,
+                    targetValue = if (isSelected) palette.peachCapsule else Color.Transparent,
+                    animationSpec = spring(stiffness = 1200f),
                     label = "tabPill",
                 )
                 val source = remember { MutableInteractionSource() }
@@ -815,6 +817,15 @@ fun AgeMasterBottomBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (isSelected) {
+                        Box(
+                            Modifier
+                                .size(4.dp)
+                                .clip(CircleShape)
+                                .background(scheme.primary),
+                        )
+                        Spacer(Modifier.width(5.dp))
+                    }
                     Icon(
                         imageVector = tab.icon,
                         contentDescription = null,
@@ -827,15 +838,6 @@ fun AgeMasterBottomBar(
                         style = NavLabel,
                         color = itemTint,
                     )
-                    if (isSelected) {
-                        Spacer(Modifier.width(4.dp))
-                        Box(
-                            Modifier
-                                .size(4.dp)
-                                .clip(CircleShape)
-                                .background(scheme.primary),
-                        )
-                    }
                 }
             }
         }
