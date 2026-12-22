@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ColorScheme
@@ -70,16 +71,18 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.theme.ACCENT_THEMES
 import com.example.ui.theme.Caption
-import com.example.ui.theme.CobaltSwatch
-import com.example.ui.theme.EmeraldSwatch
+import com.example.ui.theme.CopperSwatch
 import com.example.ui.theme.FigValue
-import com.example.ui.theme.IndigoSwatch
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
 import com.example.ui.theme.Micro
 import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
-import com.example.ui.theme.SunsetSwatch
+import com.example.ui.theme.NavLabel
+import com.example.ui.theme.OliveSwatch
+import com.example.ui.theme.PlumSwatch
+import com.example.ui.theme.SectionHeader
+import com.example.ui.theme.TerracottaSwatch
 
 /** The design system's page margin, card radii and row padding, in one place. */
 val SectionGap = 16.dp
@@ -394,27 +397,22 @@ fun PrimaryButton(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     val source = remember { MutableInteractionSource() }
-    // Light accents carry white text, so the gradient runs between the two dark containers;
-    // dark accents carry dark text, so it lightens instead and keeps the contrast.
-    val end = if (scheme.primary.luminance() > 0.5f) {
-        lerp(scheme.primary, Color.White, 0.16f)
-    } else {
-        scheme.primaryContainer
-    }
+    // Flat editorial accent: one hue, white text, a soft warm shadow — no gradient.
     Row(
         modifier = modifier
             .pressFeedback(source)
             .heightIn(min = 52.dp)
             .shadow(
-                elevation = 8.dp,
+                elevation = 6.dp,
                 shape = CircleShape,
                 clip = false,
-                ambientColor = scheme.primary.copy(alpha = 0.30f),
-                spotColor = scheme.primary.copy(alpha = 0.30f),
+                ambientColor = palette.inkPrimary.copy(alpha = 0.10f),
+                spotColor = palette.inkPrimary.copy(alpha = 0.10f),
             )
             .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(scheme.primary, end)))
+            .background(scheme.primary)
             .clickable(
                 interactionSource = source,
                 indication = LocalIndication.current,
@@ -496,8 +494,7 @@ fun TagPill(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            style = Caption,
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -718,7 +715,7 @@ fun AccentPicker(
                                 .background(swatchOf(accent)),
                         )
                         Text(
-                            text = accent,
+                            text = accentLabel(accent),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
@@ -740,16 +737,24 @@ fun AccentPicker(
 }
 
 private fun swatchOf(accent: String): Color = when (accent) {
-    "Indigo" -> IndigoSwatch
-    "Emerald" -> EmeraldSwatch
-    "Sunset" -> SunsetSwatch
-    else -> CobaltSwatch
+    "Indigo" -> CopperSwatch
+    "Emerald" -> OliveSwatch
+    "Sunset" -> PlumSwatch
+    else -> TerracottaSwatch
+}
+
+/** The picker's reading name for each stored accent. */
+private fun accentLabel(accent: String): String = when (accent) {
+    "Indigo" -> "Copper"
+    "Emerald" -> "Olive"
+    "Sunset" -> "Plum"
+    else -> "Terracotta"
 }
 
 /** One tab of the bottom bar. */
 data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
-/** The bottom tab bar: a floating glass pill above the content, the active tab on the accent. */
+/** The bottom tab bar: a floating warm-glass pill, the active tab in an inner capsule. */
 @Composable
 fun AgeMasterBottomBar(
     tabs: List<BottomTab>,
@@ -761,78 +766,74 @@ fun AgeMasterBottomBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 12.dp)
+            .padding(horizontal = 32.dp)
+            .padding(bottom = 20.dp)
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 768.dp)
-                .heightIn(min = LocalAgeMasterMetrics.current.bottomBarHeight)
+                .heightIn(min = 64.dp)
                 .shadow(
-                    elevation = 14.dp,
-                    shape = RoundedCornerShape(28.dp),
+                    elevation = 10.dp,
+                    shape = CircleShape,
                     clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.14f),
-                    spotColor = Color.Black.copy(alpha = 0.18f),
+                    ambientColor = palette.inkPrimary.copy(alpha = 0.08f),
+                    spotColor = palette.inkPrimary.copy(alpha = 0.08f),
                 )
-                .clip(RoundedCornerShape(28.dp))
+                .clip(CircleShape)
                 .background(palette.glass)
-                .border(1.dp, palette.specular, RoundedCornerShape(28.dp))
-                .padding(vertical = 6.dp, horizontal = 6.dp),
+                .border(1.dp, palette.navBorder, CircleShape)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             tabs.forEach { tab ->
                 val isSelected = tab.route == currentRoute
                 val itemTint by animateColorAsState(
-                    targetValue = if (isSelected) scheme.onPrimary else scheme.onSurfaceVariant,
+                    targetValue = if (isSelected) scheme.primary else palette.inkSecondary,
                     label = "tabTint",
                 )
                 val pillColor by animateColorAsState(
-                    targetValue = if (isSelected) scheme.primary else Color.Transparent,
+                    targetValue = if (isSelected) palette.pillTint else Color.Transparent,
                     label = "tabPill",
                 )
                 val source = remember { MutableInteractionSource() }
-                Column(
+                Row(
                     modifier = Modifier
                         .weight(1f)
-                        // Wrap the tab's own content instead of filling: the bar sits in the
-                        // Scaffold's bottom slot, whose max height is the whole screen, so
-                        // fillMaxHeight here stretched the bar over the entire display.
                         .pressFeedback(source)
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = 3.dp)
+                        .clip(CircleShape)
+                        .background(pillColor)
                         .clickable(
                             interactionSource = source,
                             indication = LocalIndication.current,
                             role = Role.Button,
                         ) { onSelect(tab.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Concentric with the 28dp bar: 6dp of padding leaves a 20dp inner pill.
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(pillColor),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = null,
-                            tint = itemTint,
-                            modifier = Modifier.size(21.dp),
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = tab.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = itemTint,
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = itemTint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = tab.label,
+                        style = NavLabel,
+                        color = itemTint,
+                    )
+                    if (isSelected) {
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            Modifier
+                                .size(4.dp)
+                                .clip(CircleShape)
+                                .background(scheme.primary),
                         )
                     }
                 }
@@ -942,58 +943,55 @@ fun NumberStepper(
 }
 
 
-/** The gradient app mark the updated design puts at the left of every screen header. */
+/** The editorial header badge: a hairline ringed circle with the icon in ink. */
 @Composable
 fun AppBadge(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
-    iconSize: Dp = 24.dp,
+    iconSize: Dp = 20.dp,
 ) {
+    val palette = LocalAgeMasterPalette.current
     Box(
         modifier = modifier
             .size(size)
-            .clip(CardShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        // A short step towards the accent keeps the mark purple in both schemes;
-                        // in dark mode the accent itself is pale and would wash the glyph out.
-                        lerp(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.primary,
-                            0.4f,
-                        ),
-                    ),
-                ),
-            ),
+            .clip(CircleShape)
+            .background(palette.iconWell)
+            .border(1.dp, palette.hairline, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = palette.inkPrimary,
             modifier = Modifier.size(iconSize),
         )
     }
 }
 
-/** The age ring and hourglass mark, as the reference shows it in every header. */
+/** The editorial mark: a hairline ringed circle with the thin ink hourglass. */
 @Composable
 fun AppMark(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = CircleShape,
 ) {
-    Image(
-        painter = painterResource(R.drawable.agemaster_mark),
-        contentDescription = "AgeMaster",
-        contentScale = ContentScale.Crop,
+    val palette = LocalAgeMasterPalette.current
+    Box(
         modifier = modifier
             .size(size)
-            .clip(shape),
-    )
+            .clip(shape)
+            .background(palette.iconWell)
+            .border(1.dp, palette.hairline, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Default.HourglassTop,
+            contentDescription = "AgeMaster",
+            tint = palette.inkPrimary,
+            modifier = Modifier.size(size * 0.5f),
+        )
+    }
 }
 
 /** A screen header with the app mark: the mark, title and subtitle, any round actions on the right. */
@@ -1071,7 +1069,10 @@ fun HeroSurfaceCard(
     )
 }
 
-/** A section's heading: a short primary bar, the title, and any pill or action on the right. */
+/**
+ * A section's heading: the uppercase micro-header, an expanding hairline rule, and any pill or
+ * action on the right — the editorial way the design divides its sections, with no heavy bar.
+ */
 @Composable
 fun SectionHeading(
     title: String,
@@ -1087,58 +1088,48 @@ fun SectionHeading(
     val palette = LocalAgeMasterPalette.current
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                Modifier
-                    .size(width = 4.dp, height = 16.dp)
-                    .clip(CircleShape)
-                    .background(scheme.primary),
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = scheme.onSurface,
+        Text(
+            text = title.uppercase(),
+            style = SectionHeader,
+            color = palette.inkSecondary,
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(palette.hairline),
+        )
+        pillText?.let {
+            TagPill(
+                text = it,
+                containerColor = pillContainerColor ?: palette.pillTint,
+                contentColor = pillContentColor ?: scheme.primary,
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            pillText?.let {
-                TagPill(
-                    text = it,
-                    containerColor = pillContainerColor ?: palette.primaryTint,
-                    contentColor = pillContentColor ?: scheme.primary,
+        if (actionText != null && onAction != null) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = actionText,
+                    style = Caption,
+                    color = scheme.primary,
                 )
-            }
-            if (actionText != null && onAction != null) {
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button, onClick = onAction)
-                        .padding(horizontal = 2.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = actionText,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.primary,
+                if (actionIcon != null) {
+                    Icon(
+                        imageVector = actionIcon,
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        modifier = Modifier.size(14.dp),
                     )
-                    if (actionIcon != null) {
-                        Icon(
-                            imageVector = actionIcon,
-                            contentDescription = null,
-                            tint = scheme.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
                 }
             }
         }

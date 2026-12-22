@@ -11,12 +11,9 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 
 /**
- * The three families the design system pairs: Sora for titles and hero numerals, Instrument Sans
- * for everything readable, Spline Sans Mono for dates and counters. Each is a variable font, so a
- * weight is an axis setting rather than a second file.
- *
- * The scale follows the first-party OEM hierarchy: hero 28-34, screen title 32, list title 16-17,
- * metadata 13-15, section label 13 uppercase monochrome.
+ * The Alabaster Editorial pair: a high-contrast transitional serif (Lora) for editorial branding
+ * and primary numerals, and a clean grotesque sans (Inter) for micro-labels and uppercase
+ * headers. Both are variable fonts, so a weight is an axis setting rather than a second file.
  */
 @OptIn(ExperimentalTextApi::class)
 private fun variableFont(resId: Int, weight: Int): Font = Font(
@@ -25,176 +22,282 @@ private fun variableFont(resId: Int, weight: Int): Font = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )
 
-val Sora = FontFamily(
-    variableFont(R.font.sora, 600),
-    variableFont(R.font.sora, 700),
+/** Editorial serif: app title, hero numerals, metric values. */
+val Lora = FontFamily(
+    variableFont(R.font.lora_variable, 400),
+    variableFont(R.font.lora_variable, 500),
+    variableFont(R.font.lora_variable, 600),
 )
 
-val InstrumentSans = FontFamily(
-    variableFont(R.font.instrument_sans, 400),
-    variableFont(R.font.instrument_sans, 500),
-    variableFont(R.font.instrument_sans, 600),
+/** Grotesque sans: unit labels, section headers, pills, navigation. */
+val Inter = FontFamily(
+    variableFont(R.font.inter_variable, 400),
+    variableFont(R.font.inter_variable, 500),
+    variableFont(R.font.inter_variable, 600),
 )
 
-val SplineSansMono = FontFamily(
-    variableFont(R.font.spline_sans_mono, 500),
-)
+// ---- Named roles from the spec, used directly by the screens. ----
 
-/** Tabular figures for every date, count and timestamp, as the design system asks. */
-val MonoMd = TextStyle(
-    fontFamily = SplineSansMono,
+/** `AgeMaster` — serif Medium 24, tight. */
+val AppTitle = TextStyle(
+    fontFamily = Lora,
     fontWeight = FontWeight.Medium,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
+    fontSize = 24.sp,
+    lineHeight = 30.sp,
+    letterSpacing = (-0.3).sp,
+)
+
+/** `25` — serif Regular 84, tight, tabular. */
+val HeroYears = TextStyle(
+    fontFamily = Lora,
+    fontWeight = FontWeight.Normal,
+    fontSize = 84.sp,
+    lineHeight = 88.sp,
+    letterSpacing = (-2).sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** `11`, `21` — serif Regular 42, tabular. */
+val HeroSub = TextStyle(
+    fontFamily = Lora,
+    fontWeight = FontWeight.Normal,
+    fontSize = 42.sp,
+    lineHeight = 46.sp,
+    letterSpacing = (-1).sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** `YEARS`, `MO`, `DAYS` — sans Medium 11, tracked, caps. */
+val HeroUnit = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
+    fontSize = 11.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 1.2.sp,
+)
+
+/** `9,486`, `227,664` — serif Medium 22, tabular. */
+val MetricValue = TextStyle(
+    fontFamily = Lora,
+    fontWeight = FontWeight.Medium,
+    fontSize = 22.sp,
+    lineHeight = 26.sp,
+    letterSpacing = (-0.3).sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** `LIFETIME METRICS` — sans SemiBold 10, tracked 1.4, caps. */
+val SectionHeader = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 10.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 1.4.sp,
+)
+
+/** `NEXT ORBIT IN 10 DAYS · JAN 1, 2027` — sans SemiBold 11, tracked 0.8, caps. */
+val OrbitPill = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 0.8.sp,
+)
+
+/** `25.97` on the ruler — sans SemiBold 12, tabular. */
+val TimelineValue = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 12.sp,
+    lineHeight = 15.sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** `Capricorn` — sans SemiBold 12. */
+val SignatureValue = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+)
+
+/** `Zodiac` — sans Regular 10, tracked 0.2. */
+val SignatureLabel = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 10.sp,
+    lineHeight = 13.sp,
+    letterSpacing = 0.2.sp,
+)
+
+/** Bottom nav labels — sans Medium 10, tracked 0.2. */
+val NavLabel = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
+    fontSize = 10.sp,
+    lineHeight = 13.sp,
+    letterSpacing = 0.2.sp,
+)
+
+/** Axis labels under the ruler — sans Medium 10, tabular. */
+val AxisLabel = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
+    fontSize = 10.sp,
+    lineHeight = 13.sp,
+    fontFeatureSettings = "tnum",
+)
+
+// ---- Compatibility aliases. Existing screens read these; they now speak Alabaster. ----
+
+/** Dates and counters: Inter with tabular figures, not a typewriter mono. */
+val MonoMd = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
+    fontSize = 13.sp,
+    lineHeight = 18.sp,
+    letterSpacing = 0.1.sp,
     fontFeatureSettings = "tnum",
 )
 
 val MonoBold = MonoMd.copy(fontWeight = FontWeight.SemiBold)
-val MonoScreen = MonoMd.copy(fontSize = 16.sp, lineHeight = 22.sp)
+val MonoScreen = MonoMd.copy(fontSize = 15.sp, lineHeight = 20.sp)
+val MonoSm = MonoMd.copy(fontSize = 11.sp, lineHeight = 15.sp)
 
+/** Material roles, retuned onto the serif/sans pair. */
 val Typography = Typography(
-    // Display / hero titles: 28-34, SemiBold/Bold, tight tracking.
+    // Hero figures: serif Medium, tabular, tight.
     displayLarge = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.Bold,
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
         fontSize = 34.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-1).sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.8).sp,
         fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.9).sp,
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum",
     ),
     displaySmall = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.6).sp,
-        fontFeatureSettings = "tnum",
-    ),
-    // Screen title: 32 bold.
-    headlineLarge = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.6).sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
         letterSpacing = (-0.4).sp,
         fontFeatureSettings = "tnum",
     ),
-    headlineSmall = TextStyle(
-        fontFamily = Sora,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+    // Screen titles: serif Medium, editorial.
+    headlineLarge = TextStyle(
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
         letterSpacing = (-0.3).sp,
     ),
-    titleLarge = TextStyle(
-        fontFamily = InstrumentSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+    headlineMedium = TextStyle(
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
+        fontSize = 22.sp,
+        lineHeight = 27.sp,
+        letterSpacing = (-0.3).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = Lora,
+        fontWeight = FontWeight.Medium,
+        fontSize = 19.sp,
         lineHeight = 24.sp,
+        letterSpacing = (-0.2).sp,
     ),
-    // List title: 16-17 medium, high-contrast ink.
-    titleMedium = TextStyle(
-        fontFamily = InstrumentSans,
+    titleLarge = TextStyle(
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
+        fontSize = 16.sp,
+        lineHeight = 21.sp,
     ),
-    titleSmall = TextStyle(
-        fontFamily = InstrumentSans,
+    titleMedium = TextStyle(
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
     ),
-    bodyLarge = TextStyle(
-        fontFamily = InstrumentSans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
+    titleSmall = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
     ),
-    // Metadata / value: 14-15 regular, secondary ink for subtitles.
-    bodyMedium = TextStyle(
-        fontFamily = InstrumentSans,
+    bodyLarge = TextStyle(
+        fontFamily = Inter,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
     ),
+    bodyMedium = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+    ),
     bodySmall = TextStyle(
-        fontFamily = InstrumentSans,
+        fontFamily = Inter,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = InstrumentSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 19.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    // Section header: 13 medium/semibold, uppercase, muted.
-    labelMedium = TextStyle(
-        fontFamily = InstrumentSans,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 17.sp,
-        letterSpacing = 0.4.sp,
+        letterSpacing = 0.1.sp,
+    ),
+    // Section headers: 10 semibold, tracked, uppercase — the spec's labelMedium.
+    labelMedium = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 1.4.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = InstrumentSans,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.8.sp,
     ),
 )
 
-
-/** Dates and counters where the space is tight: the same mono, one step smaller. */
-val MonoSm = MonoMd.copy(fontSize = 12.sp, lineHeight = 16.sp)
-
-/**
- * The compact pair for small spaces. Instrument Sans keeps its shape at these sizes where Sora
- * closes up, and a line height of about 1.3 leaves no slack, so a pill or a tile is the same
- * height whatever the string is.
- */
+/** Pills and chips: sans semibold, tracked, caps. */
 val Caption = TextStyle(
-    fontFamily = InstrumentSans,
-    fontWeight = FontWeight.Bold,
-    fontSize = 12.sp,
-    lineHeight = 15.sp,
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 11.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 0.4.sp,
+)
+
+/** Small captions (`Total Days`, `Self`, `Zodiac`). */
+val Micro = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
+    fontSize = 10.sp,
+    lineHeight = 13.sp,
     letterSpacing = 0.2.sp,
 )
 
-val Micro = TextStyle(
-    fontFamily = InstrumentSans,
-    fontWeight = FontWeight.Bold,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
-    letterSpacing = 0.3.sp,
-)
-
-
-/** The design's headline numbers in the cards: tabular figures that never jitter. */
+/** Card headline numbers: serif Medium, tabular, never jitter. */
 val FigValue = TextStyle(
-    fontFamily = Sora,
-    fontWeight = FontWeight.Bold,
+    fontFamily = Lora,
+    fontWeight = FontWeight.Medium,
     fontSize = 18.sp,
-    lineHeight = 24.sp,
+    lineHeight = 23.sp,
     letterSpacing = (-0.2).sp,
     fontFeatureSettings = "tnum",
 )

@@ -2,128 +2,66 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// AgeMaster — first-party OEM design system.
-// Neutral surfaces carry the content (canvas, elevated card, nested control), with one refined
-// Cobalt accent reserved for primary actions and active states. Hairlines are alpha dividers,
-// not borders, so cards read by tone instead of outlines.
+// AgeMaster — Alabaster Editorial design system.
+// Warm alabaster horological editorial: flat porcelain surfaces, crisp 1dp hairline rules,
+// muted copper/terracotta accents, high-contrast editorial serif numerals and clean
+// grotesque sans labels. Surfaces carry the content by tone; hairlines divide, never box.
 
-// Light surfaces.
-val LightBackground = Color(0xFFF2F2F7)
-val LightOnBackground = Color(0xFF000000)
-val LightSurface = Color(0xFFF2F2F7)
-val LightOnSurface = Color(0xFF000000)
-val LightOnSurfaceVariant = Color(0xFF6E6E73)
-val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFF2F2F7)
-val LightSurfaceContainer = Color(0xFFE9EBF1)
-val LightSurfaceContainerHigh = Color(0xFFE1E4EC)
-val LightOutline = Color(0xFF8E8E93)
-val LightOutlineVariant = Color(0x1F3C3C43)
+// ---- Light (Alabaster) tokens, straight from the spec. ----
+val BackgroundAlabaster = Color(0xFFFAF7F2)
+val SurfacePillTint = Color(0xFFEFE6DC)
+val SurfaceNavGlass = Color(0xF2F4F1EC.toInt()) // #F4F1EC at 92% alpha
+val InkPrimary = Color(0xFF1C1B1A)
+val InkSecondary = Color(0xFF5C5650)
+val InkMuted = Color(0xFF8A837C)
+val AccentTerracotta = Color(0xFFC85A32)
+val AccentCopperArc = Color(0xFFB8866B)
+val HairlineRule = Color(0xFFE3DCD2)
+val ShadowSoft = Color(0xFF1A1816)
+val HairlineWarm = Color(0xFFE5D7C8) // pill border
+val NavBorder = Color(0xFFE8E2DA) // nav pill border
+val MinorTickWarm = Color(0xFFC8BFB5) // minor ruler ticks
+val CardAlabaster = Color(0xFFFFFFFF) // the one elevated tone: interactive wells
 
-// The single accent: Cobalt, with its supporting tones.
-val LightPrimary = Color(0xFF0A57D6)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFF145FEB)
-val LightOnPrimaryContainer = Color(0xFFFFFFFF)
-val LightPrimaryTint = Color(0xFFE6EFFF)
-val LightSecondary = Color(0xFF4C8DFF)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFE6EFFF)
-val LightOnSecondaryContainer = Color(0xFF0A3C99)
-val LightTertiary = Color(0xFF5E6B7F)
-val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFECEEF3)
-val LightOnTertiaryContainer = Color(0xFF2A3140)
-val LightError = Color(0xFFBA1A1A)
+// Dark ("Obsidian") counterparts, warm-inked rather than blue-grey.
+val DarkBackgroundAlabaster = Color(0xFF141210)
+val DarkSurfacePillTint = Color(0xFF2E2925)
+val DarkNavGlass = Color(0xF2201E1B.toInt()) // warm dark glass at 92% alpha
+val DarkInkPrimary = Color(0xFFF2EDE6)
+val DarkInkSecondary = Color(0xFFB4ACA2)
+val DarkInkMuted = Color(0xFF857D74)
+val DarkAccentTerracotta = Color(0xFFD9703F)
+val DarkAccentCopperArc = Color(0xFFC99B7E)
+val DarkHairlineRule = Color(0xFF3A342E)
+val DarkHairlineWarm = Color(0xFF463B30)
+val DarkNavBorder = Color(0xFF463F37)
+val DarkMinorTickWarm = Color(0xFF57504A)
+val DarkCardAlabaster = Color(0xFF1E1B18)
+
+// Error stays legible on porcelain and obsidian alike.
+val LightError = Color(0xFFB3261E)
 val LightOnError = Color(0xFFFFFFFF)
-val LightErrorContainer = Color(0xFFFFDAD6)
-val LightOnErrorContainer = Color(0xFF93000A)
-val LightHeroSurface = Color(0xFFFFFFFF)
-val LightHeroSurfaceEnd = Color(0xFFEDF3FF)
-val LightOnHeroSurface = Color(0xFF000000)
-val LightRoseTint = Color(0xFFFCE7F3)
-val LightOnRoseTint = Color(0xFFBE185D)
-val LightMintTint = Color(0xFFDCFCE7)
-val LightOnMintTint = Color(0xFF15803D)
-val LightAmberTint = Color(0xFFFEF3C7)
-val LightOnAmberTint = Color(0xFFB45309)
-val LightSkyTint = Color(0xFFE0F2FE)
-val LightOnSkyTint = Color(0xFF0369A1)
-val LightVioletTint = Color(0xFFEDE9FE)
-val LightOnVioletTint = Color(0xFF6D28D9)
+val LightErrorContainer = Color(0xFFF9DEDC)
+val LightOnErrorContainer = Color(0xFF8C1D18)
+val DarkError = Color(0xFFF2B8B5)
+val DarkOnError = Color(0xFF601410)
+val DarkErrorContainer = Color(0xFF8C1D18)
+val DarkOnErrorContainer = Color(0xFFF9DEDC)
 
-// Dark surfaces: true black canvas, elevated #1C1C1E, nested #2C2C2E.
-val DarkBackground = Color(0xFF000000)
-val DarkOnBackground = Color(0xFFFFFFFF)
-val DarkSurface = Color(0xFF000000)
-val DarkOnSurface = Color(0xFFFFFFFF)
-val DarkOnSurfaceVariant = Color(0xFF98989D)
-val DarkSurfaceContainerLowest = Color(0xFF1C1C1E)
-val DarkSurfaceContainerLow = Color(0xFF2C2C2E)
-val DarkSurfaceContainer = Color(0xFF3A3A3C)
-val DarkSurfaceContainerHigh = Color(0xFF48484A)
-val DarkOutline = Color(0xFF8E8E93)
-val DarkOutlineVariant = Color(0x1AFFFFFF)
+// ---- The accent family Settings swaps: warm-editorial hues on the same porcelain. ----
+// Stored values stay stable: "Cobalt" (the shipped default) now renders Terracotta,
+// and the picker offers Copper, Olive and Plum under the same stored names.
+val TerracottaLight = Color(0xFFC85A32)
+val TerracottaDark = Color(0xFFD9703F)
+val CopperLight = Color(0xFFB8866B)
+val CopperDark = Color(0xFFCDA08A)
+val OliveLight = Color(0xFF6E7A52)
+val OliveDark = Color(0xFF9AA878)
+val PlumLight = Color(0xFF96545F)
+val PlumDark = Color(0xFFC77D8A)
 
-val DarkPrimary = Color(0xFF64A2FF)
-val DarkOnPrimary = Color(0xFF07152E)
-val DarkPrimaryContainer = Color(0xFF1D4ED8)
-val DarkOnPrimaryContainer = Color(0xFFEFF6FF)
-val DarkSecondary = Color(0xFF7AB8FF)
-val DarkOnSecondary = Color(0xFF08213D)
-val DarkSecondaryContainer = Color(0xFF16324F)
-val DarkOnSecondaryContainer = Color(0xFFBBD9FF)
-val DarkTertiary = Color(0xFFA9B4C6)
-val DarkOnTertiary = Color(0xFF1B2430)
-val DarkTertiaryContainer = Color(0xFF2C3645)
-val DarkOnTertiaryContainer = Color(0xFFDCE3EE)
-val DarkError = Color(0xFFFFB4AB)
-val DarkOnError = Color(0xFF690005)
-val DarkErrorContainer = Color(0xFF93000A)
-val DarkOnErrorContainer = Color(0xFFFFDAD6)
-val DarkHeroSurface = Color(0xFF1C1C1E)
-val DarkHeroSurfaceEnd = Color(0xFF14223A)
-val DarkOnHeroSurface = Color(0xFFFFFFFF)
-val DarkRoseTint = Color(0xFF3B1528)
-val DarkOnRoseTint = Color(0xFFF9A8D4)
-val DarkMintTint = Color(0xFF0E3322)
-val DarkOnMintTint = Color(0xFF86EFAC)
-val DarkAmberTint = Color(0xFF38230A)
-val DarkOnAmberTint = Color(0xFFFCD34D)
-val DarkSkyTint = Color(0xFF0E2B3D)
-val DarkOnSkyTint = Color(0xFF7DD3FC)
-val DarkVioletTint = Color(0xFF281B45)
-val DarkOnVioletTint = Color(0xFFC4B5FD)
-
-// The accents Settings offers, in the order the picker shows them.
-val CobaltSwatch = Color(0xFF0B63E5)
-val IndigoSwatch = Color(0xFF4F46E5)
-val EmeraldSwatch = Color(0xFF059669)
-val SunsetSwatch = Color(0xFFEA580C)
-
-// Indigo accent.
-val IndigoLightPrimary = Color(0xFF4F46E5)
-val IndigoLightPrimaryContainer = Color(0xFF4338CA)
-val IndigoLightOnPrimaryContainer = Color(0xFFEEF2FF)
-val IndigoDarkPrimary = Color(0xFF818CF8)
-val IndigoDarkOnPrimary = Color(0xFF1E1B4B)
-val IndigoDarkPrimaryContainer = Color(0xFF3730A3)
-val IndigoDarkOnPrimaryContainer = Color(0xFFE0E7FF)
-
-// Emerald accent.
-val EmeraldLightPrimary = Color(0xFF059669)
-val EmeraldLightPrimaryContainer = Color(0xFF065F46)
-val EmeraldLightOnPrimaryContainer = Color(0xFFD1FAE5)
-val EmeraldDarkPrimary = Color(0xFF34D399)
-val EmeraldDarkOnPrimary = Color(0xFF022C22)
-val EmeraldDarkPrimaryContainer = Color(0xFF065F46)
-val EmeraldDarkOnPrimaryContainer = Color(0xFFD1FAE5)
-
-// Sunset accent.
-val SunsetLightPrimary = Color(0xFFEA580C)
-val SunsetLightPrimaryContainer = Color(0xFF9A3412)
-val SunsetLightOnPrimaryContainer = Color(0xFFFFEDD5)
-val SunsetDarkPrimary = Color(0xFFFB923C)
-val SunsetDarkOnPrimary = Color(0xFF431407)
-val SunsetDarkPrimaryContainer = Color(0xFF9A3412)
-val SunsetDarkOnPrimaryContainer = Color(0xFFFFEDD5)
+// Swatches the AccentPicker draws, in the order it shows them.
+val TerracottaSwatch = TerracottaLight
+val CopperSwatch = CopperLight
+val OliveSwatch = OliveLight
+val PlumSwatch = PlumLight

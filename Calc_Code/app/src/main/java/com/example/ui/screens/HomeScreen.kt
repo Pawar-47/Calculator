@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
-import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,31 +18,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Diamond
-import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HourglassTop
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalFlorist
-import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.PestControl
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,60 +46,41 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.ProfileEntity
 import com.example.engine.AgeCalculatorEngine
 import com.example.engine.AgeResult
 import com.example.engine.BirthdayMath
-import com.example.ui.components.AppMark
-import com.example.ui.components.BottomChromeSpace
-import com.example.ui.components.CardShape
-import com.example.ui.components.CircleAction
-import com.example.ui.components.CompactStatCard
-import com.example.ui.components.HairlineDivider
-import com.example.ui.components.HeroSurfaceCard
-import com.example.ui.components.InsetCard
-import com.example.ui.components.LiveCapsule
-import com.example.ui.components.PageMargin
-import com.example.ui.components.SectionGap
-import com.example.ui.components.SectionHeading
-import com.example.ui.components.TagPill
 import com.example.ui.components.LocalAppMessenger
 import com.example.ui.components.NoticeCard
-import com.example.ui.components.PrimaryButton
 import com.example.ui.components.pressFeedback
+import com.example.ui.theme.AppTitle
+import com.example.ui.theme.AxisLabel
+import com.example.ui.theme.HeroSub
+import com.example.ui.theme.HeroUnit
+import com.example.ui.theme.HeroYears
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
-import com.example.ui.theme.MonoBold
-import com.example.ui.theme.MonoSm
+import com.example.ui.theme.MetricValue
+import com.example.ui.theme.Micro
+import com.example.ui.theme.OrbitPill
+import com.example.ui.theme.SectionHeader
+import com.example.ui.theme.SignatureLabel
+import com.example.ui.theme.SignatureValue
+import com.example.ui.theme.TimelineValue
+import java.util.Locale
 
-private fun ordinal(value: Int): String {
-    val suffix = when (value % 100) {
-        11, 12, 13 -> "th"
-        else -> when (value % 10) {
-            1 -> "st"
-            2 -> "nd"
-            3 -> "rd"
-            else -> "th"
-        }
-    }
-    return "$value$suffix"
-}
-
-/** The short form of a fact, so a stone or a flower stays on one line. */
-private fun shortFact(value: String): String = value.substringBefore(" / ").trim()
-
-/** Whether two dates fall on the same calendar day, so a reset can say "already today". */
+/** Whether two dates fall on the same calendar day. */
 private fun sameDay(a: java.util.Date, b: java.util.Date): Boolean {
     val calA = java.util.Calendar.getInstance().apply { time = a }
     val calB = java.util.Calendar.getInstance().apply { time = b }
@@ -116,7 +88,7 @@ private fun sameDay(a: java.util.Date, b: java.util.Date): Boolean {
         calA.get(java.util.Calendar.DAY_OF_YEAR) == calB.get(java.util.Calendar.DAY_OF_YEAR)
 }
 
-/** A generation in a few characters: "Millennial", "Gen Z", "Boomer". */
+/** A generation in a few characters: "Gen Z", "Millennial", "Boomer". */
 private fun shortGeneration(value: String): String = when {
     value.startsWith("Generation Alpha") -> "Gen Alpha"
     value.startsWith("Generation Z") -> "Gen Z"
@@ -126,6 +98,15 @@ private fun shortGeneration(value: String): String = when {
     else -> "Silent"
 }
 
+/** The age as a decimal year, the way the life-progress ruler reads it: 25.97. */
+private fun decimalAge(age: AgeResult): Float =
+    age.years + age.months / 12f + age.days / 365.25f
+
+/**
+ * The Alabaster Editorial home: a hairline top bar, the semicircular orbit dial with the serif
+ * age readout, the next-orbit pill, the 0–50 life-progress ruler, open hairline-divided metric
+ * and signature grids, and the quick tools row — one scrollable editorial column.
+ */
 @Composable
 fun HomeScreen(
     dob: java.util.Date,
@@ -139,841 +120,811 @@ fun HomeScreen(
     onOpenTools: () -> Unit,
 ) {
     val metrics = LocalAgeMasterMetrics.current
-    val wide = metrics.wide
     val birthFacts = remember(dob) { AgeCalculatorEngine.calculateAge(dob, dob) }
-    val upcoming = remember(profiles) {
-        profiles.sortedBy { BirthdayMath.daysUntil(java.util.Date(it.dateOfBirthMillis)) }
-    }
-    val nextBirthdayLabel = remember(dob) {
-        java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault())
-            .format(BirthdayMath.nextBirthday(dob, 0, 0))
-    }
-    val countdownValue = when (ageResult.nextBirthdayDays) {
-        0L -> "Today"
-        1L -> "Tomorrow"
-        else -> "${ageResult.nextBirthdayDays} days"
-    }
+    val dobAfterReference = !sameDay(dob, referenceDate) && dob.after(referenceDate)
 
-    if (wide) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = metrics.contentMaxWidth)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = metrics.pageMargin)
-                .padding(top = metrics.gridGap * 2, bottom = BottomChromeSpace),
-            verticalArrangement = Arrangement.spacedBy(SectionGap),
+                .verticalScroll(rememberScrollState()),
         ) {
-            HomeHeader(
+            TopBar(
                 dob = dob,
                 referenceDate = referenceDate,
-                ageResult = ageResult,
-                onReferenceDateChanged = onReferenceDateChanged,
-            )
-            LiveCapsule(
-                text = "Next birthday · $nextBirthdayLabel",
-                value = countdownValue,
-                onClick = { onNavigateToTool("milestones") },
-            )
-            DateInputs(
-                dob = dob,
-                referenceDate = referenceDate,
+                profiles = profiles,
                 onDobChanged = onDobChanged,
                 onReferenceDateChanged = onReferenceDateChanged,
+                onSelectProfile = onSelectProfile,
+                ageResult = ageResult,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                Column(
-                    modifier = Modifier.weight(7f),
-                    verticalArrangement = Arrangement.spacedBy(SectionGap),
-                ) {
-                    ExactAgeCard(ageResult = ageResult)
-                    LifetimeStats(ageResult = ageResult)
-                }
-                Column(
-                    modifier = Modifier.weight(5f),
-                    verticalArrangement = Arrangement.spacedBy(SectionGap),
-                ) {
-                    PersonalProfile(facts = birthFacts, ageResult = ageResult)
-                    UpcomingBirthdays(upcoming = upcoming, onSelectProfile = onSelectProfile)
-                    QuickTools(
-                        onNavigateToTool = onNavigateToTool,
-                        onOpenTools = onOpenTools,
-                    )
-                }
-            }
-        }
-        }
-    } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = metrics.pageMargin,
-                end = metrics.pageMargin,
-                top = metrics.gridGap * 2,
-                bottom = BottomChromeSpace,
-            ),
-            verticalArrangement = Arrangement.spacedBy(SectionGap),
-        ) {
-            item {
-                HomeHeader(
-                    dob = dob,
-                    referenceDate = referenceDate,
-                    ageResult = ageResult,
-                    onReferenceDateChanged = onReferenceDateChanged,
-                )
-            }
-            item {
-                LiveCapsule(
-                    text = "Next birthday · $nextBirthdayLabel",
-                    value = countdownValue,
-                    onClick = { onNavigateToTool("milestones") },
-                )
-            }
-            item {
-                DateInputs(
-                    dob = dob,
-                    referenceDate = referenceDate,
-                    onDobChanged = onDobChanged,
-                    onReferenceDateChanged = onReferenceDateChanged,
-                )
-            }
-            item { ExactAgeCard(ageResult = ageResult) }
-            item { LifetimeStats(ageResult = ageResult) }
-            item { PersonalProfile(facts = birthFacts, ageResult = ageResult) }
-            item {
-                UpcomingBirthdays(upcoming = upcoming, onSelectProfile = onSelectProfile)
-            }
-            item {
-                QuickTools(
-                    onNavigateToTool = onNavigateToTool,
-                    onOpenTools = onOpenTools,
-                )
-            }
-        }
-    }
-}
-
-/** The app mark, its name, and the share and reset actions. */
-@Composable
-private fun HomeHeader(
-    dob: java.util.Date,
-    referenceDate: java.util.Date,
-    ageResult: AgeResult,
-    onReferenceDateChanged: (java.util.Date) -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    val context = LocalContext.current
-    val messenger = LocalAppMessenger.current
-    val formatter = remember {
-        java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault())
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            AppMark(size = 40.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                Text(
-                    text = "AgeMaster",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = scheme.onSurface,
-                )
-                Text(
-                    text = "Your Age, Precisely Calculated",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CircleAction(
-                icon = Icons.Default.Share,
-                contentDescription = "Share summary",
-                containerColor = scheme.surfaceContainerLow,
-                tint = scheme.onSurface,
-                size = 44.dp,
-                iconSize = 19.dp,
-            ) {
-                val summary = buildString {
-                    append("Exact age: ")
-                    append("${ageResult.years} yrs, ${ageResult.months} mos, ${ageResult.days} days\n")
-                    append("Born on: ${ageResult.birthWeekday} (${formatter.format(dob)})\n")
-                    append("Total days lived: %,d\n".format(ageResult.totalDays))
-                    append("Next birthday in ${ageResult.nextBirthdayDays} days")
-                }
-                val send = Intent(Intent.ACTION_SEND).apply {
-                    putExtra(Intent.EXTRA_TEXT, summary)
-                    type = "text/plain"
-                }
-                context.startActivity(Intent.createChooser(send, "Share age summary"))
-            }
-            CircleAction(
-                icon = Icons.Default.Refresh,
-                contentDescription = "Reset reference date to today",
-                containerColor = scheme.surfaceContainerLow,
-                tint = scheme.onSurface,
-                size = 44.dp,
-                iconSize = 20.dp,
-            ) {
-                val today = java.util.Date()
-                val previous = referenceDate
-                if (sameDay(previous, today)) {
-                    messenger.tell("Reference date is already today, ${formatter.format(today)}")
-                } else {
-                    onReferenceDateChanged(today)
-                    messenger.tell(
-                        message = "Reference date set to ${formatter.format(today)}",
-                        actionLabel = "Undo",
-                        onAction = { onReferenceDateChanged(previous) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The two dates, side by side, each with its own picker. */
-@Composable
-private fun DateInputs(
-    dob: java.util.Date,
-    referenceDate: java.util.Date,
-    onDobChanged: (java.util.Date) -> Unit,
-    onReferenceDateChanged: (java.util.Date) -> Unit,
-) {
-    val palette = LocalAgeMasterPalette.current
-    val dobAfterReference = !sameDay(dob, referenceDate) && dob.after(referenceDate)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DateCard(
-                icon = Icons.Default.CalendarMonth,
-                label = "Date of Birth",
-                date = dob,
-                onDateSelected = onDobChanged,
-                modifier = Modifier.weight(1f),
-            )
-            DateCard(
-                icon = Icons.Default.CalendarMonth,
-                label = "Reference Date",
-                date = referenceDate,
-                onDateSelected = onReferenceDateChanged,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (dobAfterReference) {
-            NoticeCard(
-                text = "Date of Birth is after the Reference Date, so the age reads zero.",
-                actionText = "Swap dates",
-                onAction = {
-                    val previousDob = dob
-                    val previousReference = referenceDate
-                    onDobChanged(previousReference)
-                    onReferenceDateChanged(previousDob)
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun DateCard(
-    icon: ImageVector,
-    label: String,
-    date: java.util.Date,
-    onDateSelected: (java.util.Date) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    val metrics = LocalAgeMasterMetrics.current
-    var pickerOpen by remember { mutableStateOf(false) }
-    val source = remember { MutableInteractionSource() }
-    val formatter = remember { java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()) }
-
-    Row(
-        modifier = modifier
-            .pressFeedback(source)
-            .fillMaxWidth()
-            .heightIn(min = metrics.dateCardHeight)
-            .shadow(
-                elevation = 3.dp,
-                shape = CardShape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.05f),
-                spotColor = Color.Black.copy(alpha = 0.06f),
-            )
-            .clip(CardShape)
-            .background(scheme.surfaceContainerLowest)
-            .clickable(
-                interactionSource = source,
-                indication = LocalIndication.current,
-                role = Role.Button,
-            ) { pickerOpen = true }
-            .padding(horizontal = metrics.cardPaddingH, vertical = metrics.cardPaddingV * 0.85f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = formatter.format(date),
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.onSurface,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-        Icon(
-            imageVector = Icons.Default.KeyboardArrowDown,
-            contentDescription = "Choose date",
-            tint = scheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
-        )
-    }
-
-    if (pickerOpen) {
-        com.example.ui.components.AgeMasterDatePickerDialog(
-            initialDate = date,
-            onDismiss = { pickerOpen = false },
-            onConfirm = {
-                onDateSelected(it)
-                pickerOpen = false
-            },
-        )
-    }
-}
-
-/** The exact age: the three numbers, then the countdown, the weekday and the next birthday. */
-@Composable
-private fun ExactAgeCard(ageResult: AgeResult) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    HeroSurfaceCard {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .size(width = 3.dp, height = 16.dp)
-                            .clip(CircleShape)
-                            .background(scheme.primary),
-                    )
-                    Text(
-                        text = "Your Exact Age",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = scheme.onSurface,
-                    )
-                }
-                TagPill(
-                    text = "${ordinal(ageResult.years + 1)} Year",
-                    containerColor = palette.primaryTint,
-                    contentColor = scheme.primary,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AgeColumn(ageResult.years.toString(), "Years", Modifier.weight(1f))
-                VerticalRule(palette.hairline, 56.dp)
-                AgeColumn(ageResult.months.toString(), "Months", Modifier.weight(1f))
-                VerticalRule(palette.hairline, 56.dp)
-                AgeColumn(ageResult.days.toString(), "Days", Modifier.weight(1f))
-            }
-
-            NextBirthdayBar(ageResult = ageResult)
-
-            HairlineDivider()
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                FactHalf(
-                    icon = Icons.Default.Cake,
-                    label = "Born on",
-                    value = ageResult.birthWeekday,
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalRule(palette.hairline, 36.dp)
-                FactHalf(
-                    icon = Icons.Default.Celebration,
-                    label = "Next Birthday",
-                    value = "${ageResult.nextBirthdayDays} Days",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-/** How much of the year has passed towards the next birthday, as a filled bar. */
-@Composable
-private fun NextBirthdayBar(ageResult: AgeResult) {
-    val scheme = MaterialTheme.colorScheme
-    val daysToGo = ageResult.nextBirthdayDays.coerceIn(0L, 366L)
-    val spent = ((366f - daysToGo.toFloat()) / 366f).coerceIn(0.03f, 1f)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Countdown to ${ordinal(ageResult.years + 1)} birthday",
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = when (daysToGo) {
-                    0L -> "Today"
-                    1L -> "1 day"
-                    else -> "$daysToGo days"
-                },
-                style = MonoBold.copy(color = scheme.primary),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(scheme.surfaceContainerLow),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(spent)
-                    .height(8.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(scheme.primary, scheme.secondary),
-                        ),
-                    ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AgeColumn(value: String, unit: String, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(0.dp),
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.displayLarge,
-            color = scheme.onSurface,
-        )
-        Text(
-            text = unit,
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun FactHalf(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier.padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(19.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun VerticalRule(color: Color, height: androidx.compose.ui.unit.Dp) {
-    Box(
-        Modifier
-            .size(width = 1.dp, height = height)
-            .background(color),
-    )
-}
-
-/** The lifetime totals as four compact tiles. */
-@Composable
-private fun LifetimeStats(ageResult: AgeResult) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeading(title = "Lifetime Statistics")
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CompactStatCard(
-                icon = Icons.Default.CalendarMonth,
-                label = "Total Days",
-                value = "%,d".format(ageResult.totalDays),
-                modifier = Modifier.weight(1f),
-            )
-            CompactStatCard(
-                icon = Icons.Default.DateRange,
-                label = "Total Weeks",
-                value = "%,d".format(ageResult.totalWeeks),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CompactStatCard(
-                icon = Icons.Default.Schedule,
-                label = "Total Months",
-                value = "%,d".format(ageResult.totalMonths),
-                modifier = Modifier.weight(1f),
-            )
-            CompactStatCard(
-                icon = Icons.Default.HourglassTop,
-                label = "Total Hours",
-                value = "%,d".format(ageResult.totalHours),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-/** The zodiac card and the four birth facts beside it. */
-@Composable
-private fun PersonalProfile(facts: AgeResult, ageResult: AgeResult) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeading(title = "Your Personal Profile")
-        InsetCard {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                    .padding(horizontal = 20.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(0.38f)
-                        .fillMaxHeight()
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                if (dobAfterReference) {
+                    Spacer(Modifier.height(16.dp))
+                    NoticeCard(
+                        text = "Date of Birth is after the Reference Date, so the age reads zero.",
+                        actionText = "Swap dates",
+                        onAction = {
+                            val previousDob = dob
+                            val previousReference = referenceDate
+                            onDobChanged(previousReference)
+                            onReferenceDateChanged(previousDob)
+                        },
+                    )
+                }
+                OrbitDial(
+                    years = ageResult.years,
+                    months = ageResult.months,
+                    days = ageResult.days,
+                    modifier = Modifier.padding(top = 24.dp),
+                )
+                OrbitPillRow(
+                    dob = dob,
+                    daysToGo = ageResult.nextBirthdayDays,
+                    modifier = Modifier.padding(top = 20.dp),
+                )
+                LifeProgressRuler(
+                    age = decimalAge(ageResult),
+                    modifier = Modifier.padding(top = 28.dp),
+                )
+                LifetimeMetrics(
+                    ageResult = ageResult,
+                    modifier = Modifier.padding(top = 28.dp),
+                )
+                SignatureCharacteristics(
+                    facts = birthFacts,
+                    modifier = Modifier.padding(top = 28.dp),
+                )
+                QuickTools(
+                    onNavigateToTool = onNavigateToTool,
+                    modifier = Modifier.padding(top = 28.dp),
+                )
+                Spacer(Modifier.height(104.dp))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- A. Top app bar
+
+@Composable
+private fun TopBar(
+    dob: java.util.Date,
+    referenceDate: java.util.Date,
+    profiles: List<ProfileEntity>,
+    onDobChanged: (java.util.Date) -> Unit,
+    onReferenceDateChanged: (java.util.Date) -> Unit,
+    onSelectProfile: (ProfileEntity) -> Unit,
+    ageResult: AgeResult,
+) {
+    val palette = LocalAgeMasterPalette.current
+    val scheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
+    val formatter = remember { java.text.SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var dobPickerOpen by remember { mutableStateOf(false) }
+    var refPickerOpen by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 60.dp)
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.HourglassTop,
+                    contentDescription = null,
+                    tint = palette.inkPrimary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = "AgeMaster",
+                    style = AppTitle,
+                    color = palette.inkPrimary,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // The profile selector chip: avatar, name and year, the relation under it.
+                Box {
                     Row(
+                        modifier = Modifier
+                            .heightIn(min = 36.dp)
+                            .clip(CircleShape)
+                            .border(1.dp, palette.hairline, CircleShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                            ) { menuOpen = true }
+                            .padding(start = 6.dp, end = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(24.dp)
                                 .clip(CircleShape)
-                                .background(palette.primaryTint),
+                                .background(palette.pillTint),
                             contentAlignment = Alignment.Center,
                         ) {
+                            val active = profiles.firstOrNull()
                             Text(
-                                text = zodiacGlyph(facts.zodiacSign),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.primary,
+                                text = (active?.name ?: "S").take(1).uppercase(),
+                                style = SignatureValue,
+                                color = palette.inkPrimary,
                             )
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        Column {
+                            val active = profiles.firstOrNull()
+                            val year = remember(profiles) {
+                                active?.let {
+                                    java.text.SimpleDateFormat("yyyy", Locale.getDefault())
+                                        .format(java.util.Date(it.dateOfBirthMillis))
+                                } ?: formatter.format(dob).takeLast(4)
+                            }
                             Text(
-                                text = facts.zodiacSign,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onSurface,
+                                text = "${active?.name ?: "Self"} · $year",
+                                style = SignatureValue,
+                                color = palette.inkPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "Zodiac Sign",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurfaceVariant,
+                                text = "Self",
+                                style = Micro,
+                                color = palette.inkMuted,
                                 maxLines = 1,
                             )
                         }
                     }
-                }
-                VerticalRule(palette.hairline, 96.dp)
-                Column(
-                    modifier = Modifier
-                        .weight(0.62f)
-                        .fillMaxHeight()
-                        .padding(vertical = 6.dp),
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        ProfileFact(
-                            icon = Icons.Default.Diamond,
-                            label = "Birthstone",
-                            value = shortFact(facts.birthstone),
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalRule(palette.hairline, 40.dp)
-                        ProfileFactGlyph(
-                            glyph = chineseAnimal(facts.chineseZodiac),
-                            label = "Chinese Zodiac",
-                            value = facts.chineseZodiac,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    HairlineDivider()
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        ProfileFact(
-                            icon = Icons.Default.LocalFlorist,
-                            label = "Birth Flower",
-                            value = shortFact(facts.birthFlower),
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalRule(palette.hairline, 40.dp)
-                        ProfileFact(
-                            icon = Icons.Default.Groups,
-                            label = "Generation",
-                            value = shortGeneration(facts.generation),
-                            modifier = Modifier.weight(1f),
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                    ) {
+                        profiles.forEach { profile ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = profile.name,
+                                        style = SignatureValue,
+                                        color = palette.inkPrimary,
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    onSelectProfile(profile)
+                                },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "My date of birth…",
+                                    style = SignatureValue,
+                                    color = scheme.primary,
+                                )
+                            },
+                            onClick = {
+                                menuOpen = false
+                                dobPickerOpen = true
+                            },
                         )
                     }
                 }
+                // Share: the same summary the header always offered.
+                CircleOutlineButton(icon = Icons.Default.Share, description = "Share summary") {
+                    val summary = buildString {
+                        append("Exact age: ")
+                        append("${ageResult.years} yrs, ${ageResult.months} mos, ${ageResult.days} days\n")
+                        append("Born on: ${ageResult.birthWeekday} (${formatter.format(dob)})\n")
+                        append("Total days lived: %,d\n".format(ageResult.totalDays))
+                        append("Next birthday in ${ageResult.nextBirthdayDays} days")
+                    }
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        putExtra(Intent.EXTRA_TEXT, summary)
+                        type = "text/plain"
+                    }
+                    context.startActivity(Intent.createChooser(send, "Share age summary"))
+                }
+                // Reference date: opens the picker; choosing Today is the reset.
+                CircleOutlineButton(
+                    icon = Icons.Default.CalendarMonth,
+                    description = "Reference date",
+                ) { refPickerOpen = true }
             }
         }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(palette.hairline),
+        )
+    }
+
+    if (dobPickerOpen) {
+        com.example.ui.components.AgeMasterDatePickerDialog(
+            initialDate = dob,
+            onDismiss = { dobPickerOpen = false },
+            onConfirm = {
+                onDobChanged(it)
+                dobPickerOpen = false
+            },
+        )
+    }
+    if (refPickerOpen) {
+        com.example.ui.components.AgeMasterDatePickerDialog(
+            initialDate = referenceDate,
+            onDismiss = { refPickerOpen = false },
+            onConfirm = { picked ->
+                val previous = referenceDate
+                refPickerOpen = false
+                if (sameDay(previous, picked)) {
+                    messenger.tell("Reference date is already ${formatter.format(picked)}")
+                } else {
+                    onReferenceDateChanged(picked)
+                    messenger.tell(
+                        message = "Reference date set to ${formatter.format(picked)}",
+                        actionLabel = "Undo",
+                        onAction = { onReferenceDateChanged(previous) },
+                    )
+                }
+            },
+        )
     }
 }
 
+/** The 34dp circular outline button of the top bar. */
 @Composable
-private fun ProfileFact(
+private fun CircleOutlineButton(
     icon: ImageVector,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
+    description: String,
+    onClick: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    val palette = LocalAgeMasterPalette.current
+    val source = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .pressFeedback(source)
+            .size(34.dp)
+            .clip(CircleShape)
+            .border(1.dp, palette.hairline, CircleShape)
+            .clickable(
+                interactionSource = source,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(15.dp),
+            contentDescription = description,
+            tint = palette.inkPrimary,
+            modifier = Modifier.size(16.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 
-/** The next birthdays at a glance. */
+// ------------------------------------------------- B. Hero semicircular orbit dial
+
 @Composable
-private fun UpcomingBirthdays(
-    upcoming: List<ProfileEntity>,
-    onSelectProfile: (ProfileEntity) -> Unit,
+private fun OrbitDial(
+    years: Int,
+    months: Int,
+    days: Int,
+    modifier: Modifier = Modifier,
 ) {
-    if (upcoming.isEmpty()) return
-    val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeading(title = "Upcoming Birthdays", pillText = "${upcoming.size} Saved")
-        InsetCard {
-            upcoming.take(3).forEachIndexed { index, profile ->
-                if (index > 0) HairlineDivider()
-                UpcomingRow(profile = profile) { onSelectProfile(profile) }
+    val palette = LocalAgeMasterPalette.current
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(210.dp)) {
+            val centerX = size.width / 2f
+            val baseY = size.height - 14f
+            val radius = minOf(size.width / 2f - 44f, size.height - 44f).coerceAtLeast(80f)
+
+            // Outer arc: 1.5dp copper at 65%.
+            drawArc(
+                color = palette.accentCopper.copy(alpha = 0.65f),
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(centerX - radius, baseY - radius),
+                size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2),
+                style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+            )
+            // Inner arc: 10dp inset, 1dp copper at 90%.
+            val inner = radius - 10.dp.toPx()
+            drawArc(
+                color = palette.accentCopper.copy(alpha = 0.9f),
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(centerX - inner, baseY - inner),
+                size = androidx.compose.ui.geometry.Size(inner * 2, inner * 2),
+                style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
+            )
+            // 61 radial ticks along the inner circumference, every 5th longer; the ends and
+            // the crown are the cardinal ticks.
+            val stroke = 0.8.dp.toPx()
+            for (i in 0..60) {
+                val angleDeg = 180f + i * 3f
+                val rad = Math.toRadians(angleDeg.toDouble())
+                val cos = Math.cos(rad).toFloat()
+                val sin = Math.sin(rad).toFloat()
+                val cardinal = i == 0 || i == 30 || i == 60
+                val length = when {
+                    cardinal -> 14.dp.toPx()
+                    i % 5 == 0 -> 10.dp.toPx()
+                    else -> 6.dp.toPx()
+                }
+                val tickStroke = if (cardinal) 1.2.dp.toPx() else stroke
+                val from = Offset(centerX + cos * inner, baseY + sin * inner)
+                val to = Offset(centerX + cos * (inner - length), baseY + sin * (inner - length))
+                drawLine(
+                    color = if (cardinal) palette.accentCopper else palette.inkMuted,
+                    start = from,
+                    end = to,
+                    strokeWidth = tickStroke,
+                    cap = StrokeCap.Round,
+                )
+            }
+            // The horizontal base wings at both ends of the dial.
+            drawLine(
+                color = palette.accentCopper,
+                start = Offset(centerX - radius - 2.dp.toPx(), baseY),
+                end = Offset(centerX - radius + 12.dp.toPx(), baseY),
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = palette.accentCopper,
+                start = Offset(centerX + radius - 12.dp.toPx(), baseY),
+                end = Offset(centerX + radius + 2.dp.toPx(), baseY),
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+        // The serif age readout, sitting slightly below the arc's centre.
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 34.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text = years.toString(), style = HeroYears, color = palette.inkPrimary)
+                Text(
+                    text = "YEARS",
+                    style = HeroUnit,
+                    color = palette.inkSecondary,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Spacer(Modifier.width(28.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(text = months.toString(), style = HeroSub, color = palette.inkPrimary)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "MO",
+                        style = HeroUnit,
+                        color = palette.inkSecondary,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(text = days.toString(), style = HeroSub, color = palette.inkPrimary)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "DAYS",
+                        style = HeroUnit,
+                        color = palette.inkSecondary,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
             }
         }
     }
 }
 
-@Composable
-private fun UpcomingRow(profile: ProfileEntity, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val palette = LocalAgeMasterPalette.current
-    val dob = remember(profile.dateOfBirthMillis) { java.util.Date(profile.dateOfBirthMillis) }
-    val days = remember(profile.dateOfBirthMillis) { BirthdayMath.daysUntil(dob) }
-    val turning = remember(profile.dateOfBirthMillis) { BirthdayMath.ageTurning(dob) }
-    val dateFormat = remember { java.text.SimpleDateFormat("dd MMMM", java.util.Locale.getDefault()) }
-    val next = remember(profile.dateOfBirthMillis) { BirthdayMath.nextBirthday(dob, 0, 0) }
+// ------------------------------------------------------- C. Next orbit countdown pill
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
+@Composable
+private fun OrbitPillRow(
+    dob: java.util.Date,
+    daysToGo: Long,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAgeMasterPalette.current
+    val dateFormat = remember { java.text.SimpleDateFormat("MMM d, yyyy", Locale.US) }
+    val next = remember(dob) { BirthdayMath.nextBirthday(dob, 0, 0) }
+    val label = when (daysToGo) {
+        0L -> "NEXT ORBIT TODAY · ${dateFormat.format(next).uppercase()}"
+        1L -> "NEXT ORBIT IN 1 DAY · ${dateFormat.format(next).uppercase()}"
+        else -> "NEXT ORBIT IN $daysToGo DAYS · ${dateFormat.format(next).uppercase()}"
+    }
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Row(
             modifier = Modifier
-                .size(32.dp)
                 .clip(CircleShape)
-                .background(scheme.surfaceContainerLow),
-            contentAlignment = Alignment.Center,
+                .background(palette.pillTint)
+                .border(1.dp, palette.navBorder, CircleShape)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = profile.name.take(1).uppercase(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = scheme.onSurface,
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            Text(
-                text = profile.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
             )
             Text(
-                text = "Turns $turning · ${dateFormat.format(next)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
+                text = label,
+                style = OrbitPill,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        TagPill(
-            text = when (days) {
-                0L -> "Today"
-                1L -> "1 day"
-                else -> "$days days"
-            },
-            containerColor = palette.primaryTint,
-            contentColor = scheme.primary,
+    }
+}
+
+// ------------------------------------------------------- D. Life progress timeline ruler
+
+@Composable
+private fun LifeProgressRuler(
+    age: Float,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAgeMasterPalette.current
+    val accent = MaterialTheme.colorScheme.primary
+    val caption = "Life Progress · %.2f Years Elapsed".format(age)
+    val measurer = rememberTextMeasurer()
+    Column(modifier = modifier.fillMaxWidth()) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(78.dp)) {
+            val left = 2.dp.toPx()
+            val right = size.width - 2.dp.toPx()
+            val span = right - left
+            val trackY = 44.dp.toPx()
+            val fraction = (age / 50f).coerceIn(0f, 1f)
+            val todayX = left + span * fraction
+
+            // The 0–50 track.
+            drawLine(
+                color = palette.hairline,
+                start = Offset(left, trackY),
+                end = Offset(right, trackY),
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            // The elapsed fill in the accent.
+            drawLine(
+                color = accent,
+                start = Offset(left, trackY),
+                end = Offset(todayX, trackY),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            // Major ticks at the decades, minor ticks at every year.
+            for (year in 0..50) {
+                val x = left + span * (year / 50f)
+                val major = year % 10 == 0
+                drawLine(
+                    color = if (major) palette.inkMuted else palette.minorTick,
+                    start = Offset(x, trackY),
+                    end = Offset(x, trackY + (if (major) 18.dp.toPx() else 10.dp.toPx())),
+                    strokeWidth = if (major) 1.dp.toPx() else 0.8.dp.toPx(),
+                )
+            }
+            // The Today marker: ringed dot on the track, a stem and pin above, value on top.
+            drawLine(
+                color = accent,
+                start = Offset(todayX, trackY),
+                end = Offset(todayX, trackY - 14.dp.toPx()),
+                strokeWidth = 1.5.dp.toPx(),
+            )
+            drawCircle(
+                color = accent,
+                radius = 6.dp.toPx() / 2f,
+                center = Offset(todayX, trackY - 16.dp.toPx()),
+            )
+            drawCircle(
+                color = palette.canvas,
+                radius = 6.dp.toPx() / 2f + 2.dp.toPx(),
+                center = Offset(todayX, trackY - 16.dp.toPx()),
+                style = Stroke(width = 2.dp.toPx()),
+            )
+            val valueLayout = measurer.measure(
+                "%.2f".format(age),
+                TimelineValue.copy(color = accent),
+            )
+            drawText(
+                valueLayout,
+                topLeft = Offset(
+                    todayX - valueLayout.size.width / 2f,
+                    trackY - 16.dp.toPx() - valueLayout.size.height - 2.dp.toPx(),
+                ),
+            )
+            // Axis labels: decades in muted ink, Today in the accent beneath its pin.
+            for (year in listOf(0, 10, 20, 30, 40, 50)) {
+                val x = left + span * (year / 50f)
+                val layout = measurer.measure(
+                    year.toString(),
+                    AxisLabel.copy(color = palette.inkMuted),
+                )
+                drawText(
+                    layout,
+                    topLeft = Offset(
+                        (x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width),
+                        trackY + 22.dp.toPx(),
+                    ),
+                )
+            }
+            val todayLayout = measurer.measure(
+                "Today",
+                AxisLabel.copy(color = accent),
+            )
+            val todayTop = trackY + 22.dp.toPx()
+            drawRect(
+                color = palette.canvas,
+                topLeft = Offset(
+                    (todayX - todayLayout.size.width / 2f - 3.dp.toPx()).coerceAtLeast(0f),
+                    todayTop - 1.dp.toPx(),
+                ),
+                size = androidx.compose.ui.geometry.Size(
+                    todayLayout.size.width + 6.dp.toPx(),
+                    todayLayout.size.height + 2.dp.toPx(),
+                ),
+            )
+            drawText(
+                todayLayout,
+                topLeft = Offset(
+                    (todayX - todayLayout.size.width / 2f).coerceIn(0f, size.width - todayLayout.size.width),
+                    todayTop,
+                ),
+            )
+        }
+        Text(
+            text = caption,
+            style = SignatureLabel,
+            color = palette.inkSecondary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }
 
-/** Four shortcuts, each on its own white tile. */
+// ------------------------------------------------------- E. Lifetime metrics open grid
+
+@Composable
+private fun LifetimeMetrics(
+    ageResult: AgeResult,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAgeMasterPalette.current
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionRule(title = "Lifetime Metrics")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MetricColumn(
+                value = "%,d".format(ageResult.totalDays),
+                unit = "DAYS",
+                caption = "Total Days",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 48.dp)
+            MetricColumn(
+                value = "%,d".format(ageResult.totalWeeks),
+                unit = "WEEKS",
+                caption = "Total Weeks",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 48.dp)
+            MetricColumn(
+                value = "%,d".format(ageResult.totalMonths),
+                unit = "MONTHS",
+                caption = "Total Months",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 48.dp)
+            MetricColumn(
+                value = "%,d".format(ageResult.totalHours),
+                unit = "HOURS",
+                caption = "Total Hours",
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MetricColumn(
+    value: String,
+    unit: String,
+    caption: String,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAgeMasterPalette.current
+    Column(
+        modifier = modifier.padding(horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = value,
+            style = MetricValue,
+            color = palette.inkPrimary,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(text = unit, style = HeroUnit, color = palette.inkSecondary)
+        Text(text = caption, style = Micro, color = palette.inkMuted)
+    }
+}
+
+// ------------------------------------------- F. Signature characteristics open grid
+
+@Composable
+private fun SignatureCharacteristics(
+    facts: AgeResult,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAgeMasterPalette.current
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionRule(title = "Signature Characteristics")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SignatureColumn(
+                glyph = zodiacGlyph(facts.zodiacSign),
+                title = facts.zodiacSign,
+                label = "Zodiac",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 56.dp)
+            SignatureColumn(
+                icon = Icons.Default.Diamond,
+                title = shortStone(facts.birthstone),
+                label = "Birthstone",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 56.dp)
+            SignatureColumn(
+                icon = Icons.Default.LocalFlorist,
+                title = shortStone(facts.birthFlower),
+                label = "Flower",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 56.dp)
+            SignatureColumn(
+                icon = Icons.Default.PestControl,
+                title = facts.chineseZodiac,
+                label = "Lunar",
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(palette, 56.dp)
+            SignatureColumn(
+                icon = Icons.Default.Groups,
+                title = shortGeneration(facts.generation),
+                label = "Generation",
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+/** The short form of a fact, so a stone or a flower stays on one line. */
+private fun shortStone(value: String): String = value.substringBefore(" / ").trim()
+
+@Composable
+private fun SignatureColumn(
+    title: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    glyph: String? = null,
+) {
+    val palette = LocalAgeMasterPalette.current
+    Column(
+        modifier = modifier.padding(horizontal = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = palette.inkPrimary,
+                modifier = Modifier.size(22.dp),
+            )
+        } else if (glyph != null) {
+            Text(
+                text = glyph,
+                style = SignatureValue,
+                color = palette.inkPrimary,
+            )
+        }
+        Text(
+            text = title,
+            style = SignatureValue,
+            color = palette.inkPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = label,
+            style = SignatureLabel,
+            color = palette.inkMuted,
+            maxLines = 1,
+        )
+    }
+}
+
+// ------------------------------------------------------------- G. Quick tools row
+
 @Composable
 private fun QuickTools(
     onNavigateToTool: (String) -> Unit,
-    onOpenTools: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val palette = LocalAgeMasterPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeading(
-            title = "Quick Tools",
-            actionText = "Explore All",
-            actionIcon = Icons.Default.ArrowForward,
-            onAction = onOpenTools,
-        )
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionRule(title = "Quick Tools")
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            QuickTool(
-                icon = Icons.Default.CompareArrows,
+            QuickToolItem(
+                icon = Icons.Default.CalendarMonth,
                 label = "Date Diff",
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("date_diff") }
-            QuickTool(
+            GridDivider(palette, 28.dp)
+            QuickToolItem(
                 icon = Icons.Default.Public,
                 label = "Planetary",
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("planetary") }
-            QuickTool(
-                icon = Icons.Default.EmojiEvents,
+            GridDivider(palette, 28.dp)
+            QuickToolItem(
+                icon = Icons.Default.Flag,
                 label = "Milestones",
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("milestones") }
-            QuickTool(
-                icon = Icons.Default.Star,
+            GridDivider(palette, 28.dp)
+            QuickToolItem(
+                icon = Icons.Default.EmojiEmotions,
                 label = "Fun Facts",
                 modifier = Modifier.weight(1f),
             ) { onNavigateToTool("fun_facts") }
@@ -982,95 +933,78 @@ private fun QuickTools(
 }
 
 @Composable
-private fun QuickTool(
+private fun QuickToolItem(
     icon: ImageVector,
     label: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val palette = LocalAgeMasterPalette.current
     val source = remember { MutableInteractionSource() }
-    Column(
+    Row(
         modifier = modifier
             .pressFeedback(source)
-            .heightIn(min = 76.dp)
-            .shadow(
-                elevation = 3.dp,
-                shape = CardShape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.05f),
-                spotColor = Color.Black.copy(alpha = 0.06f),
-            )
-            .clip(CardShape)
-            .background(scheme.surfaceContainerLowest)
+            .heightIn(min = 44.dp)
             .clickable(
                 interactionSource = source,
-                indication = LocalIndication.current,
+                indication = null,
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = 4.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(horizontal = 2.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(22.dp),
+            tint = palette.inkPrimary,
+            modifier = Modifier.size(16.dp),
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurface,
-            textAlign = TextAlign.Center,
+            style = SignatureValue,
+            color = palette.inkPrimary,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
+// ------------------------------------------------------------------- shared bits
 
-
-
-/** A fact whose mark is a glyph rather than an icon. */
+/** The editorial section header: uppercase micro-title, then an expanding hairline rule. */
 @Composable
-private fun ProfileFactGlyph(
-    glyph: String,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
+private fun SectionRule(title: String, modifier: Modifier = Modifier) {
+    val palette = LocalAgeMasterPalette.current
     Row(
-        modifier = modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = glyph,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(18.dp),
-            textAlign = TextAlign.Center,
+            text = title.uppercase(),
+            style = SectionHeader,
+            color = palette.inkSecondary,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(palette.hairline),
+        )
     }
+}
+
+/** A vertical hairline divider between the columns of an open grid. */
+@Composable
+private fun GridDivider(palette: com.example.ui.theme.AgeMasterPalette, height: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier
+            .width(1.dp)
+            .height(height)
+            .background(palette.hairline),
+    )
 }
 
 /** The sign's own symbol, as the zodiac draws it. */
@@ -1087,20 +1021,4 @@ private fun zodiacGlyph(sign: String): String = when (sign) {
     "Capricorn" -> "♑"
     "Aquarius" -> "♒"
     else -> "♓"
-}
-
-/** The animal the Chinese zodiac names, as its own mark. */
-private fun chineseAnimal(animal: String): String = when (animal) {
-    "Rat" -> "🐀"
-    "Ox" -> "🐂"
-    "Tiger" -> "🐅"
-    "Rabbit" -> "🐇"
-    "Dragon" -> "🐉"
-    "Snake" -> "🐍"
-    "Horse" -> "🐎"
-    "Goat" -> "🐐"
-    "Monkey" -> "🐒"
-    "Rooster" -> "🐓"
-    "Dog" -> "🐕"
-    else -> "🐖"
 }

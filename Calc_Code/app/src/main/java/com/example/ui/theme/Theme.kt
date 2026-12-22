@@ -13,12 +13,30 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** The accents Settings offers, in the order the picker shows them. */
+/**
+ * The accents Settings offers. The stored values are the ones first shipped ("Cobalt", …), kept so
+ * saved preferences keep working; each now renders its warm-editorial hue on the same porcelain.
+ */
 val ACCENT_THEMES = listOf("Cobalt", "Indigo", "Emerald", "Sunset")
 
+private fun accentLight(stored: String): Color = when (stored) {
+    "Indigo" -> CopperLight
+    "Emerald" -> OliveLight
+    "Sunset" -> PlumLight
+    else -> TerracottaLight // "Cobalt" and anything unknown: the default Terracotta.
+}
+
+private fun accentDark(stored: String): Color = when (stored) {
+    "Indigo" -> CopperDark
+    "Emerald" -> OliveDark
+    "Sunset" -> PlumDark
+    else -> TerracottaDark
+}
+
 /**
- * Colours only the design system names: the faint tint behind icon wells, the avatar and count
- * pills, and the pastel families the cards use. Material's scheme has no token for them.
+ * Colours only the design system names: the porcelain pill tint behind chips and icon wells,
+ * the hairline rules, the glass of floating chrome, and the inks. Material's scheme has no
+ * token for them.
  */
 data class AgeMasterPalette(
     val primaryTint: Color,
@@ -38,10 +56,21 @@ data class AgeMasterPalette(
     val onSkyTint: Color,
     val violetTint: Color,
     val onVioletTint: Color,
-    /** The translucent chrome of floating tab bars and sheets: 72% surface in either theme. */
+    /** The translucent chrome of floating tab bars and sheets: 92% warm surface in either theme. */
     val glass: Color,
-    /** The 1px specular inner edge of glass chrome. */
+    /** The 1dp border edge of glass chrome. */
     val specular: Color,
+    // Alabaster Editorial tokens.
+    val accent: Color,
+    val accentCopper: Color,
+    val pillTint: Color,
+    val navBorder: Color,
+    val inkPrimary: Color,
+    val inkSecondary: Color,
+    val inkMuted: Color,
+    /** The minor ruler tick tone and the page canvas (for punching holes behind markers). */
+    val minorTick: Color,
+    val canvas: Color,
 )
 
 /**
@@ -87,164 +116,146 @@ private fun metricsFor(width: Int): AgeMasterMetrics = when {
 }
 
 val LocalAgeMasterPalette = staticCompositionLocalOf {
-    AgeMasterPalette(
-        primaryTint = LightPrimaryTint,
-        iconWell = LightPrimaryContainer.copy(alpha = 0.16f),
-        onIconWell = LightPrimary,
-        hairline = LightOutlineVariant,
-        heroSurface = LightHeroSurface,
-        heroSurfaceEnd = LightHeroSurfaceEnd,
-        onHeroSurface = LightOnHeroSurface,
-        roseTint = LightRoseTint,
-        onRoseTint = LightOnRoseTint,
-        mintTint = LightMintTint,
-        onMintTint = LightOnMintTint,
-        amberTint = LightAmberTint,
-        onAmberTint = LightOnAmberTint,
-        skyTint = LightSkyTint,
-        onSkyTint = LightOnSkyTint,
-        violetTint = LightVioletTint,
-        onVioletTint = LightOnVioletTint,
-        glass = Color(0xB8FFFFFF),
-        specular = Color(0x99FFFFFF),
+    alabasterPalette(darkTheme = false, accent = TerracottaLight)
+}
+
+private fun alabasterScheme(darkTheme: Boolean, accent: Color) = if (darkTheme) {
+    darkColorScheme(
+        primary = accent,
+        onPrimary = Color(0xFF1A120C),
+        primaryContainer = DarkSurfacePillTint,
+        onPrimaryContainer = DarkInkPrimary,
+        secondary = DarkInkSecondary,
+        onSecondary = DarkBackgroundAlabaster,
+        secondaryContainer = DarkSurfacePillTint,
+        onSecondaryContainer = DarkInkSecondary,
+        tertiary = DarkAccentCopperArc,
+        onTertiary = DarkBackgroundAlabaster,
+        tertiaryContainer = DarkSurfacePillTint,
+        onTertiaryContainer = DarkInkSecondary,
+        error = DarkError,
+        onError = DarkOnError,
+        errorContainer = DarkErrorContainer,
+        onErrorContainer = DarkOnErrorContainer,
+        background = DarkBackgroundAlabaster,
+        onBackground = DarkInkPrimary,
+        surface = DarkBackgroundAlabaster,
+        onSurface = DarkInkPrimary,
+        surfaceVariant = DarkSurfacePillTint,
+        onSurfaceVariant = DarkInkSecondary,
+        surfaceContainerLowest = DarkCardAlabaster,
+        surfaceContainerLow = Color(0xFF242019),
+        surfaceContainer = DarkSurfacePillTint,
+        surfaceContainerHigh = Color(0xFF3A332C),
+        surfaceContainerHighest = Color(0xFF3A332C),
+        outline = DarkInkMuted,
+        outlineVariant = DarkHairlineRule,
+        inverseSurface = DarkInkPrimary,
+        inverseOnSurface = DarkBackgroundAlabaster,
+        inversePrimary = DarkAccentTerracotta,
+    )
+} else {
+    lightColorScheme(
+        primary = accent,
+        onPrimary = Color.White,
+        primaryContainer = SurfacePillTint,
+        onPrimaryContainer = InkPrimary,
+        secondary = InkSecondary,
+        onSecondary = BackgroundAlabaster,
+        secondaryContainer = SurfacePillTint,
+        onSecondaryContainer = InkSecondary,
+        tertiary = AccentCopperArc,
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF4F1EC),
+        onTertiaryContainer = InkSecondary,
+        error = LightError,
+        onError = LightOnError,
+        errorContainer = LightErrorContainer,
+        onErrorContainer = LightOnErrorContainer,
+        background = BackgroundAlabaster,
+        onBackground = InkPrimary,
+        surface = BackgroundAlabaster,
+        onSurface = InkPrimary,
+        surfaceVariant = Color(0xFFF4F1EC),
+        onSurfaceVariant = InkSecondary,
+        surfaceContainerLowest = CardAlabaster,
+        surfaceContainerLow = Color(0xFFF4F1EC),
+        surfaceContainer = SurfacePillTint,
+        surfaceContainerHigh = Color(0xFFEDE4D9),
+        surfaceContainerHighest = Color(0xFFEDE4D9),
+        outline = InkMuted,
+        outlineVariant = HairlineRule,
+        inverseSurface = InkPrimary,
+        inverseOnSurface = BackgroundAlabaster,
+        inversePrimary = TerracottaLight,
     )
 }
 
-private fun cobaltLight() = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = LightSecondary,
-    onSecondary = LightOnSecondary,
-    secondaryContainer = LightSecondaryContainer,
-    onSecondaryContainer = LightOnSecondaryContainer,
-    tertiary = LightTertiary,
-    onTertiary = LightOnTertiary,
-    tertiaryContainer = LightTertiaryContainer,
-    onTertiaryContainer = LightOnTertiaryContainer,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
-    background = LightBackground,
-    onBackground = LightOnBackground,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceContainerLow,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    surfaceContainerLowest = LightSurfaceContainerLowest,
-    surfaceContainerLow = LightSurfaceContainerLow,
-    surfaceContainer = LightSurfaceContainer,
-    surfaceContainerHigh = LightSurfaceContainerHigh,
-    surfaceContainerHighest = LightSurfaceContainerHigh,
-    outline = LightOutline,
-    outlineVariant = LightOutlineVariant,
+private fun alabasterPalette(darkTheme: Boolean, accent: Color) = if (darkTheme) AgeMasterPalette(
+    primaryTint = DarkSurfacePillTint,
+    iconWell = Color(0xFF2A2521),
+    onIconWell = DarkInkPrimary,
+    hairline = DarkHairlineRule,
+    heroSurface = DarkCardAlabaster,
+    heroSurfaceEnd = DarkBackgroundAlabaster,
+    onHeroSurface = DarkInkPrimary,
+    roseTint = Color(0xFF2A2521),
+    onRoseTint = DarkInkPrimary,
+    mintTint = Color(0xFF2A2521),
+    onMintTint = DarkInkPrimary,
+    amberTint = DarkSurfacePillTint,
+    onAmberTint = DarkInkPrimary,
+    skyTint = Color(0xFF2A2521),
+    onSkyTint = DarkInkPrimary,
+    violetTint = Color(0xFF2A2521),
+    onVioletTint = DarkInkPrimary,
+    glass = DarkNavGlass,
+    specular = DarkNavBorder,
+    accent = accent,
+    accentCopper = DarkAccentCopperArc,
+    pillTint = DarkSurfacePillTint,
+    navBorder = DarkNavBorder,
+    inkPrimary = DarkInkPrimary,
+    inkSecondary = DarkInkSecondary,
+    inkMuted = DarkInkMuted,
+    minorTick = DarkMinorTickWarm,
+    canvas = DarkBackgroundAlabaster,
+) else AgeMasterPalette(
+    primaryTint = SurfacePillTint,
+    iconWell = Color(0xFFF4F1EC),
+    onIconWell = InkPrimary,
+    hairline = HairlineRule,
+    heroSurface = CardAlabaster,
+    heroSurfaceEnd = BackgroundAlabaster,
+    onHeroSurface = InkPrimary,
+    roseTint = Color(0xFFF4F1EC),
+    onRoseTint = InkPrimary,
+    mintTint = Color(0xFFF4F1EC),
+    onMintTint = InkPrimary,
+    amberTint = SurfacePillTint,
+    onAmberTint = InkPrimary,
+    skyTint = Color(0xFFF4F1EC),
+    onSkyTint = InkPrimary,
+    violetTint = Color(0xFFF4F1EC),
+    onVioletTint = InkPrimary,
+    glass = SurfaceNavGlass,
+    specular = NavBorder,
+    accent = accent,
+    accentCopper = AccentCopperArc,
+    pillTint = SurfacePillTint,
+    navBorder = NavBorder,
+    inkPrimary = InkPrimary,
+    inkSecondary = InkSecondary,
+    inkMuted = InkMuted,
+    minorTick = MinorTickWarm,
+    canvas = BackgroundAlabaster,
 )
 
-private fun cobaltDark() = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = DarkOnPrimary,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = DarkOnPrimaryContainer,
-    secondary = DarkSecondary,
-    onSecondary = DarkOnSecondary,
-    secondaryContainer = DarkSecondaryContainer,
-    onSecondaryContainer = DarkOnSecondaryContainer,
-    tertiary = DarkTertiary,
-    onTertiary = DarkOnTertiary,
-    tertiaryContainer = DarkTertiaryContainer,
-    onTertiaryContainer = DarkOnTertiaryContainer,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer,
-    background = DarkBackground,
-    onBackground = DarkOnBackground,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceContainerLow,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    surfaceContainerLowest = DarkSurfaceContainerLowest,
-    surfaceContainerLow = DarkSurfaceContainerLow,
-    surfaceContainer = DarkSurfaceContainer,
-    surfaceContainerHigh = DarkSurfaceContainerHigh,
-    surfaceContainerHighest = DarkSurfaceContainerHigh,
-    outline = DarkOutline,
-    outlineVariant = DarkOutlineVariant,
-)
+private fun schemeFor(darkTheme: Boolean, accentTheme: String): ColorScheme =
+    alabasterScheme(darkTheme, if (darkTheme) accentDark(accentTheme) else accentLight(accentTheme))
 
-private fun indigoLight() = cobaltLight().copy(
-    primary = IndigoLightPrimary,
-    primaryContainer = IndigoLightPrimaryContainer,
-    onPrimaryContainer = IndigoLightOnPrimaryContainer,
-)
-
-private fun indigoDark() = cobaltDark().copy(
-    primary = IndigoDarkPrimary,
-    onPrimary = IndigoDarkOnPrimary,
-    primaryContainer = IndigoDarkPrimaryContainer,
-    onPrimaryContainer = IndigoDarkOnPrimaryContainer,
-)
-
-private fun emeraldLight() = cobaltLight().copy(
-    primary = EmeraldLightPrimary,
-    primaryContainer = EmeraldLightPrimaryContainer,
-    onPrimaryContainer = EmeraldLightOnPrimaryContainer,
-)
-
-private fun emeraldDark() = cobaltDark().copy(
-    primary = EmeraldDarkPrimary,
-    onPrimary = EmeraldDarkOnPrimary,
-    primaryContainer = EmeraldDarkPrimaryContainer,
-    onPrimaryContainer = EmeraldDarkOnPrimaryContainer,
-)
-
-private fun sunsetLight() = cobaltLight().copy(
-    primary = SunsetLightPrimary,
-    primaryContainer = SunsetLightPrimaryContainer,
-    onPrimaryContainer = SunsetLightOnPrimaryContainer,
-)
-
-private fun sunsetDark() = cobaltDark().copy(
-    primary = SunsetDarkPrimary,
-    onPrimary = SunsetDarkOnPrimary,
-    primaryContainer = SunsetDarkPrimaryContainer,
-    onPrimaryContainer = SunsetDarkOnPrimaryContainer,
-)
-
-private fun schemeFor(darkTheme: Boolean, accentTheme: String): ColorScheme = when (accentTheme) {
-    "Indigo" -> if (darkTheme) indigoDark() else indigoLight()
-    "Emerald" -> if (darkTheme) emeraldDark() else emeraldLight()
-    "Sunset" -> if (darkTheme) sunsetDark() else sunsetLight()
-    else -> if (darkTheme) cobaltDark() else cobaltLight()
-}
-
-private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean) = AgeMasterPalette(
-    primaryTint = if (darkTheme) scheme.onPrimary.copy(alpha = 0.10f) else LightPrimaryTint,
-    iconWell = if (darkTheme) {
-        scheme.onPrimary.copy(alpha = 0.12f)
-    } else {
-        scheme.primaryContainer.copy(alpha = 0.16f)
-    },
-    onIconWell = scheme.primary,
-    hairline = scheme.outlineVariant,
-    heroSurface = if (darkTheme) DarkHeroSurface else LightHeroSurface,
-    heroSurfaceEnd = if (darkTheme) DarkHeroSurfaceEnd else LightHeroSurfaceEnd,
-    onHeroSurface = if (darkTheme) DarkOnHeroSurface else LightOnHeroSurface,
-    roseTint = if (darkTheme) DarkRoseTint else LightRoseTint,
-    onRoseTint = if (darkTheme) DarkOnRoseTint else LightOnRoseTint,
-    mintTint = if (darkTheme) DarkMintTint else LightMintTint,
-    onMintTint = if (darkTheme) DarkOnMintTint else LightOnMintTint,
-    amberTint = if (darkTheme) DarkAmberTint else LightAmberTint,
-    onAmberTint = if (darkTheme) DarkOnAmberTint else LightOnAmberTint,
-    skyTint = if (darkTheme) DarkSkyTint else LightSkyTint,
-    onSkyTint = if (darkTheme) DarkOnSkyTint else LightOnSkyTint,
-    violetTint = if (darkTheme) DarkVioletTint else LightVioletTint,
-    onVioletTint = if (darkTheme) DarkOnVioletTint else LightOnVioletTint,
-    glass = if (darkTheme) Color(0xB81C1C1E) else Color(0xB8FFFFFF),
-    specular = if (darkTheme) Color(0x2EFFFFFF) else Color(0x99FFFFFF),
-)
+private fun paletteFor(scheme: ColorScheme, darkTheme: Boolean, accent: Color): AgeMasterPalette =
+    alabasterPalette(darkTheme, accent)
 
 @Composable
 fun AgeMasterTheme(
@@ -252,11 +263,12 @@ fun AgeMasterTheme(
     accentTheme: String = "Cobalt",
     content: @Composable () -> Unit,
 ) {
-    val scheme = schemeFor(darkTheme, accentTheme)
+    val accent = if (darkTheme) accentDark(accentTheme) else accentLight(accentTheme)
+    val scheme = remember(darkTheme, accentTheme) { schemeFor(darkTheme, accentTheme) }
     val width = LocalConfiguration.current.screenWidthDp
     val metrics = remember(width) { metricsFor(width) }
     CompositionLocalProvider(
-        LocalAgeMasterPalette provides paletteFor(scheme, darkTheme),
+        LocalAgeMasterPalette provides paletteFor(scheme, darkTheme, accent),
         LocalAgeMasterMetrics provides metrics,
     ) {
         MaterialTheme(
