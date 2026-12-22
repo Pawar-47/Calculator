@@ -71,7 +71,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.theme.ACCENT_THEMES
 import com.example.ui.theme.Caption
-import com.example.ui.theme.CopperSwatch
 import com.example.ui.theme.FigValue
 import com.example.ui.theme.LocalAgeMasterMetrics
 import com.example.ui.theme.LocalAgeMasterPalette
@@ -79,10 +78,11 @@ import com.example.ui.theme.Micro
 import com.example.ui.theme.MonoBold
 import com.example.ui.theme.MonoMd
 import com.example.ui.theme.NavLabel
-import com.example.ui.theme.OliveSwatch
-import com.example.ui.theme.PlumSwatch
+import com.example.ui.theme.OchreSwatch
+import com.example.ui.theme.PrussianSwatch
 import com.example.ui.theme.SectionHeader
 import com.example.ui.theme.TerracottaSwatch
+import com.example.ui.theme.VerdigrisSwatch
 
 /** The design system's page margin, card radii and row padding, in one place. */
 val SectionGap = 16.dp
@@ -737,17 +737,17 @@ fun AccentPicker(
 }
 
 private fun swatchOf(accent: String): Color = when (accent) {
-    "Indigo" -> CopperSwatch
-    "Emerald" -> OliveSwatch
-    "Sunset" -> PlumSwatch
+    "Indigo" -> OchreSwatch
+    "Emerald" -> VerdigrisSwatch
+    "Sunset" -> PrussianSwatch
     else -> TerracottaSwatch
 }
 
 /** The picker's reading name for each stored accent. */
 private fun accentLabel(accent: String): String = when (accent) {
-    "Indigo" -> "Copper"
-    "Emerald" -> "Olive"
-    "Sunset" -> "Plum"
+    "Indigo" -> "Ochre"
+    "Emerald" -> "Verdigris"
+    "Sunset" -> "Prussian"
     else -> "Terracotta"
 }
 

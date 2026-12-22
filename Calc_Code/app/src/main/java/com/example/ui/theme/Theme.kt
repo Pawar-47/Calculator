@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
 val ACCENT_THEMES = listOf("Cobalt", "Indigo", "Emerald", "Sunset")
 
 private fun accentLight(stored: String): Color = when (stored) {
-    "Indigo" -> CopperLight
-    "Emerald" -> OliveLight
-    "Sunset" -> PlumLight
+    "Indigo" -> OchreLight
+    "Emerald" -> VerdigrisLight
+    "Sunset" -> PrussianLight
     else -> TerracottaLight // "Cobalt" and anything unknown: the default Terracotta.
 }
 
 private fun accentDark(stored: String): Color = when (stored) {
-    "Indigo" -> CopperDark
-    "Emerald" -> OliveDark
-    "Sunset" -> PlumDark
+    "Indigo" -> OchreDark
+    "Emerald" -> VerdigrisDark
+    "Sunset" -> PrussianDark
     else -> TerracottaDark
 }
 

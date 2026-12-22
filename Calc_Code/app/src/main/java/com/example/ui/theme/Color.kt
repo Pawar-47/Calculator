@@ -48,20 +48,20 @@ val DarkOnError = Color(0xFF601410)
 val DarkErrorContainer = Color(0xFF8C1D18)
 val DarkOnErrorContainer = Color(0xFFF9DEDC)
 
-// ---- The accent family Settings swaps: warm-editorial hues on the same porcelain. ----
-// Stored values stay stable: "Cobalt" (the shipped default) now renders Terracotta,
-// and the picker offers Copper, Olive and Plum under the same stored names.
-val TerracottaLight = Color(0xFFC85A32)
+// ---- The accent family Settings swaps: four hue-separated editorial accents that all sit
+// ---- honestly on porcelain and obsidian. Stored values stay stable ("Cobalt", …) so saved
+// ---- preferences keep working; each key now renders its crafted hue.
+val TerracottaLight = Color(0xFFC85A32) // burnt orange — the design's own accent
 val TerracottaDark = Color(0xFFD9703F)
-val CopperLight = Color(0xFFB8866B)
-val CopperDark = Color(0xFFCDA08A)
-val OliveLight = Color(0xFF6E7A52)
-val OliveDark = Color(0xFF9AA878)
-val PlumLight = Color(0xFF96545F)
-val PlumDark = Color(0xFFC77D8A)
+val OchreLight = Color(0xFFA07315) // manuscript gold
+val OchreDark = Color(0xFFD2A63F)
+val VerdigrisLight = Color(0xFF2E6F5E) // patina green
+val VerdigrisDark = Color(0xFF5EA892)
+val PrussianLight = Color(0xFF3D5E8C) // deep drafting blue
+val PrussianDark = Color(0xFF82A5CC)
 
 // Swatches the AccentPicker draws, in the order it shows them.
 val TerracottaSwatch = TerracottaLight
-val CopperSwatch = CopperLight
-val OliveSwatch = OliveLight
-val PlumSwatch = PlumLight
+val OchreSwatch = OchreLight
+val VerdigrisSwatch = VerdigrisLight
+val PrussianSwatch = PrussianLight
